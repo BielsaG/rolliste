@@ -1,0 +1,19 @@
+# ── Configuration locale de l'assistant ─────────────────────────────────
+/CLAUDE.md
+/.claude/
+
+# ── Secrets et environnement ────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Dépendances et builds (complété à l'initialisation du monorepo) ─────
+node_modules/
+dist/
+coverage/
+.nx/
+
+# ── Éditeurs et système ─────────────────────────────────────────────────
+.DS_Store
+*.swp
+.idea/
