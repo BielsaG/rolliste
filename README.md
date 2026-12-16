@@ -85,6 +85,20 @@ dans la console d'administration, puis `docker compose restart keycloak`.
 | `npm run format`       | Correction automatique du formatage                             |
 | `npm run typecheck`    | Vérification des types TypeScript (mode strict) sur les projets |
 
+## Intégration continue
+
+Chaque PR et chaque push vers `main` ou une branche de sprint (`feat/SP-*`) déclenche le workflow
+[`ci.yml`](.github/workflows/ci.yml). Seuls les projets touchés sont vérifiés (`nx affected`).
+
+| Étape              | Contenu                                                    |
+| ------------------ | ---------------------------------------------------------- |
+| Secrets            | recherche de secrets dans l'historique (gitleaks)          |
+| Qualité            | formatage, lint, typage (en parallèle des secrets)         |
+| Build              | construction des projets touchés                           |
+| Tests (couverture) | tests des projets touchés, rapports lcov conservés 7 jours |
+
+Une étape en échec arrête la suite.
+
 ## Contribuer
 
 - Tickets : issues `RL-XXX` suivies dans le tableau du projet GitHub.
