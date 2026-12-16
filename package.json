@@ -13,6 +13,8 @@
     "libs/backend/*"
   ],
   "scripts": {
+    "env:up": "docker compose up -d --wait",
+    "env:down": "docker compose down",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

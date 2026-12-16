@@ -34,6 +34,29 @@ nvm use
 npm install
 ```
 
+## Environnement local
+
+Les services nécessaires au développement (PostgreSQL 18 et Keycloak) tournent dans Docker.
+
+**Prérequis** : Docker avec Docker Compose v2.
+
+```bash
+cp .env.example .env   # une seule fois ; valeurs factices réservées au développement
+npm run env:up         # démarre les services et attend qu'ils soient prêts
+npm run env:down       # arrête les services (les données sont conservées)
+```
+
+| Service    | Adresse                 | Accès                                               |
+| ---------- | ----------------------- | --------------------------------------------------- |
+| PostgreSQL | `localhost:5432`        | base `rolliste` (identifiants dans `.env`)          |
+| Keycloak   | <http://localhost:8080> | console d'administration (identifiants dans `.env`) |
+
+- Keycloak a sa propre base (conteneur `keycloak-db`), qui n'est pas exposée hors de Docker.
+- Les données sont gardées dans les volumes Docker `rolliste_postgres-data` et
+  `rolliste_keycloak-db-data`. Pour repartir de zéro : `docker compose down -v` (efface toutes
+  les données locales).
+- Les services n'écoutent que sur la machine locale (`127.0.0.1`).
+
 ## Vérifications
 
 | Commande               | Rôle                                                            |

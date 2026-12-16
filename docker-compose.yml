@@ -1,0 +1,69 @@
+# Environnement local de développement : PostgreSQL et Keycloak.
+# Démarrage : npm run env:up — arrêt : npm run env:down (voir le README).
+name: rolliste
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Copier .env.example en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Copier .env.example en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copier .env.example en .env}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Base dédiée à Keycloak : une base par service, non exposée hors de Docker.
+  keycloak-db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${KEYCLOAK_DB_NAME:?Copier .env.example en .env}
+      POSTGRES_USER: ${KEYCLOAK_DB_USER:?Copier .env.example en .env}
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Copier .env.example en .env}
+    volumes:
+      - keycloak-db-data:/var/lib/postgresql
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: start-dev
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/${KEYCLOAK_DB_NAME}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?Copier .env.example en .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Copier .env.example en .env}
+      KC_HEALTH_ENABLED: 'true'
+    ports:
+      - '127.0.0.1:${KEYCLOAK_PORT:-8080}:8080'
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    healthcheck:
+      # L'image Keycloak ne contient pas curl : la sonde interroge le port de gestion (9000) en bash.
+      test:
+        [
+          'CMD-SHELL',
+          "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  postgres-data:
+  keycloak-db-data:
