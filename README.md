@@ -57,6 +57,25 @@ npm run env:down       # arrête les services (les données sont conservées)
   les données locales).
 - Les services n'écoutent que sur la machine locale (`127.0.0.1`).
 
+### Keycloak : realm `rolliste`
+
+Le realm est décrit dans [`docker/keycloak/realm-rolliste.json`](docker/keycloak/realm-rolliste.json)
+et importé au **premier** démarrage. Il ne contient aucun secret : le secret du client web et le mot
+de passe du compte de test viennent du `.env`.
+
+| Élément           | Réglage                                                                                   |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| Inscription       | e-mail (identifiant de connexion), pseudo (non unique), mot de passe                      |
+| Mot de passe      | 12 caractères minimum, majuscule, minuscule, chiffre et caractère spécial (CNIL, 80 bits) |
+| Force brute       | blocage temporaire après 5 échecs, jusqu'à 15 minutes                                     |
+| `rolliste-mobile` | client public, code + PKCE (application joueur)                                           |
+| `rolliste-web`    | client confidentiel, code + PKCE + secret (BFF de l'API pour le site MJ)                  |
+| `rolliste-api`    | destinataire (audience) des jetons                                                        |
+| Compte de test    | `joueur.test@rolliste.local` (mot de passe dans `.env`)                                   |
+
+Après une modification du fichier, le realm doit être réimporté : supprimer le realm `rolliste`
+dans la console d'administration, puis `docker compose restart keycloak`.
+
 ## Vérifications
 
 | Commande               | Rôle                                                            |
