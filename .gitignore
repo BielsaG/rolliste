@@ -7,13 +7,25 @@
 .env.*
 !.env.example
 
-# ── Dépendances et builds (complété à l'initialisation du monorepo) ─────
+# ── Dépendances et builds ───────────────────────────────────────────────
 node_modules/
 dist/
+tmp/
+out-tsc/
 coverage/
-.nx/
+.nx/cache/
+.nx/workspace-data/
+.nx/polygraph/
+.nx/self-healing/
+.nx/migrate-runs/
+npm-debug.log*
+.eslintcache
 
 # ── Éditeurs et système ─────────────────────────────────────────────────
 .DS_Store
 *.swp
 .idea/
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

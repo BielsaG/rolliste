@@ -12,11 +12,36 @@ valide, maquille ou modifie.
 
 ## Applications
 
-| Application | Pour qui | Technologie |
-| - | - | - |
+| Application   | Pour qui                            | Technologie         |
+| ------------- | ----------------------------------- | ------------------- |
 | `apps/mobile` | Joueur (APK Android et version web) | Expo (React Native) |
-| `apps/web` | Meneur (ordinateur, tablette) | React + Vite |
-| `apps/api` | Back-end | NestJS, PostgreSQL |
+| `apps/web`    | Meneur (ordinateur, tablette)       | React + Vite        |
+| `apps/api`    | Back-end                            | NestJS, PostgreSQL  |
+
+## Prérequis
+
+- **Node.js 26** (LTS), version indiquée dans [`.nvmrc`](.nvmrc). Avec nvm : `nvm install` puis
+  `nvm use` à la racine du dépôt.
+- **npm 11** ou plus (fourni avec Node.js 26).
+- Git.
+
+## Installation
+
+```bash
+git clone https://github.com/BielsaG/rolliste.git
+cd rolliste
+nvm use
+npm install
+```
+
+## Vérifications
+
+| Commande               | Rôle                                                            |
+| ---------------------- | --------------------------------------------------------------- |
+| `npm run lint`         | Analyse du code avec ESLint (le type `any` est interdit)        |
+| `npm run format:check` | Vérification du formatage avec Prettier                         |
+| `npm run format`       | Correction automatique du formatage                             |
+| `npm run typecheck`    | Vérification des types TypeScript (mode strict) sur les projets |
 
 ## Contribuer
 
