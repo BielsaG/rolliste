@@ -1,0 +1,52 @@
+name: Fonctionnalité
+description: Un comportement visible par le joueur ou le MJ.
+title: 'RL-XXX - [CODE] '
+# Ajout automatique au tableau « Rolliste — Développement ».
+projects: ['BielsaG/4']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Titre : `RL-XXX - [CODE] Libellé`, avec XXX = numéro de l'issue sur 3 chiffres et CODE parmi MOBILE, WEB, API, LIB, INFRA. Un ticket qui touche deux codes est à découper.
+  - type: input
+    id: fonctionnalite
+    attributes:
+      label: Fonctionnalité
+      description: Une phrase sur ce qu'il y a à faire.
+    validations:
+      required: true
+  - type: input
+    id: prerequis
+    attributes:
+      label: Pré-requis
+      placeholder: '#1 (RL-001), #2 (RL-002)'
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Puces courtes, une action par puce.
+      value: '- '
+    validations:
+      required: true
+  - type: textarea
+    id: maquette
+    attributes:
+      label: Maquette
+      description: Lien vers l'écran et capture (à omettre s'il n'y a rien à montrer).
+  - type: textarea
+    id: cas-de-test
+    attributes:
+      label: Cas de test
+      description: Gherkin en français ; chaque point de la description est couvert ; noms de scénario uniques.
+      render: gherkin
+      value: |
+        Contexte :
+          Étant donné …
+
+        Scénario : Cas passant – …
+          Quand …
+          Alors …
+
+        Scénario : Cas non passant – …
+          Quand …
+          Alors …

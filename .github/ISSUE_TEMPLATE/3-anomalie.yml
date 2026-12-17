@@ -1,0 +1,58 @@
+name: Anomalie
+description: Un comportement qui ne correspond pas à ce qui est attendu.
+title: 'RL-XXX - [CODE] '
+# Ajout automatique au tableau « Rolliste — Développement ».
+projects: ['BielsaG/4']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ne jamais coller de donnée personnelle réelle, de jeton ou de mot de passe : le dépôt est public.
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Problème constaté
+      description: Ce qui se passe, en une ou deux phrases.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes pour reproduire
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Résultat attendu
+    validations:
+      required: true
+  - type: textarea
+    id: obtenu
+    attributes:
+      label: Résultat obtenu
+      description: Message d'erreur, capture ou extrait de journal (sans donnée sensible).
+    validations:
+      required: true
+  - type: dropdown
+    id: gravite
+    attributes:
+      label: Gravité
+      options:
+        - Bloquante (fonction inutilisable, aucun contournement)
+        - Majeure (fonction dégradée, contournement possible)
+        - Mineure (gêne visuelle ou confort)
+    validations:
+      required: true
+  - type: input
+    id: environnement
+    attributes:
+      label: Environnement
+      description: Application, version, appareil, système, navigateur.
+      placeholder: 'Application joueur 0.3.0, Android 16, Pixel 9'
+    validations:
+      required: true
