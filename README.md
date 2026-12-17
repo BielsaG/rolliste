@@ -1,5 +1,7 @@
 # Rolliste
 
+[![Barrière de qualité](https://sonarcloud.io/api/project_badges/measure?project=BielsaG_rolliste&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=BielsaG_rolliste)
+
 Application compagnon pour les parties de jeu de rôle sur table, en présentiel, compatible avec
 les règles de DRAGONS (5e). Le joueur utilise son **smartphone** (fiche de personnage, lancers de
 dés, notifications) ; le meneur (MJ) pilote la table depuis un **ordinateur ou une tablette**.
@@ -96,8 +98,13 @@ Chaque PR et chaque push vers `main` ou une branche de sprint (`feat/SP-*`) déc
 | Qualité            | formatage, lint, typage (en parallèle des secrets)         |
 | Build              | construction des projets touchés                           |
 | Tests (couverture) | tests des projets touchés, rapports lcov conservés 7 jours |
+| Analyse SonarQube  | qualité du code et barrière de qualité _Sonar way_         |
 
 Une étape en échec arrête la suite.
+
+La barrière de qualité _Sonar way_ s'applique au **nouveau code** : couverture des tests ≥ 80 %,
+notes A en fiabilité, sécurité et maintenabilité, points sensibles de sécurité tous relus. Son
+résultat s'affiche dans chaque PR.
 
 ## Contribuer
 
