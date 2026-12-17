@@ -1,5 +1,5 @@
 # Intégration continue : vérifie chaque PR et chaque push vers main et les branches de sprint.
-# Enchaînement : secrets ‖ qualité → build → tests (couverture lcov), sur les seuls projets touchés.
+# Enchaînement : secrets ‖ qualité → build → tests (couverture lcov) → analyse SonarQube.
 name: CI
 
 on:
@@ -116,3 +116,22 @@ jobs:
           path: coverage/
           if-no-files-found: ignore
           retention-days: 7
+
+  sonar:
+    name: Analyse SonarQube
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Historique complet : nécessaire pour détecter le nouveau code.
+          fetch-depth: 0
+      # Pas de rapport tant qu'aucun projet n'a de tests : l'étape ne bloque pas.
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: coverage
+          path: coverage
+      - uses: SonarSource/sonarqube-scan-action@v9
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
