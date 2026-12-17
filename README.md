@@ -113,6 +113,23 @@ résultat s'affiche dans chaque PR.
   ticket. Les PR visent la branche du sprint en cours, jamais `main`.
 - Commits : `type(RL-XXX): description en français` (Conventional Commits), par exemple
   `feat(RL-007): ajoute la connexion joueur`.
+- Issues : trois modèles (Fonctionnalité, Tâche technique, Anomalie) ; pas d'issue vierge.
+- PR : le modèle rappelle `Closes #XXX` et la définition de terminé. Un ticket fusionné dans la
+  branche du sprint est fermé automatiquement ([`close-issues.yml`](.github/workflows/close-issues.yml)).
+
+### Règles du dépôt
+
+Deux règles de protection (rulesets GitHub), exportées dans [`.github/rulesets/`](.github/rulesets/) :
+
+| Règle                               | `main`                           | `feat/SP-*`                      |
+| ----------------------------------- | -------------------------------- | -------------------------------- |
+| PR obligatoire (pas de push direct) | oui                              | oui                              |
+| Push forcé                          | interdit                         | interdit                         |
+| Suppression de la branche           | interdite                        | permise (fin de sprint)          |
+| Méthode de fusion                   | commit de fusion                 | squash                           |
+| Contrôles obligatoires              | CI (5 jobs) + barrière SonarQube | CI (5 jobs) + barrière SonarQube |
+
+Un fichier exporté peut être réimporté dans _Settings → Rules → Rulesets → Import a ruleset_.
 
 ## Données de jeu
 
