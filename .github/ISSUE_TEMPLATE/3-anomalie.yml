@@ -1,6 +1,6 @@
 name: Anomalie
 description: Un comportement qui ne correspond pas à ce qui est attendu.
-title: 'RL-XXX - [CODE] '
+title: 'RL-XXX - [CODE] [ANO] '
 # Ajout automatique au tableau « Rolliste — Développement ».
 projects: ['BielsaG/4']
 body:
