@@ -114,8 +114,9 @@ résultat s'affiche dans chaque PR.
 - Commits : `type(RL-XXX): description en français` (Conventional Commits), par exemple
   `feat(RL-007): ajoute la connexion joueur`.
 - Issues : trois modèles (Fonctionnalité, Tâche technique, Anomalie) ; pas d'issue vierge.
-- PR : le modèle rappelle `Closes #XXX` et la définition de terminé. Un ticket fusionné dans la
-  branche du sprint est fermé automatiquement ([`close-issues.yml`](.github/workflows/close-issues.yml)).
+- PR : le modèle rappelle `Closes #XXX` et la définition de terminé. À la fusion dans la branche du
+  sprint, le ticket du titre (`type(RL-XXX): …`) et ceux cités par `Closes #XXX` sont fermés
+  automatiquement ([`close-issues.yml`](.github/workflows/close-issues.yml)).
 
 ### Règles du dépôt
 
