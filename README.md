@@ -78,6 +78,33 @@ de passe du compte de test viennent du `.env`.
 Après une modification du fichier, le realm doit être réimporté : supprimer le realm `rolliste`
 dans la console d'administration, puis `docker compose restart keycloak`.
 
+## API (`apps/api`)
+
+API NestJS, point de composition du monolithe modulaire.
+
+```bash
+npm run env:up      # la base doit tourner
+npx nx serve api    # compile, démarre et relance l'API à chaque modification
+```
+
+| Route         | Rôle                                                                       |
+| ------------- | -------------------------------------------------------------------------- |
+| `GET /health` | état de l'API et de PostgreSQL : 200 si tout répond, 503 sinon             |
+| `/docs`       | documentation OpenAPI interactive (JSON sur `/docs-json`), hors production |
+
+- **Configuration** : variables d'environnement, validées au démarrage (schéma Zod dans
+  [`apps/api/src/config/env.ts`](apps/api/src/config/env.ts)). Une variable absente ou invalide
+  arrête l'API avec un message qui la nomme. En local, Nx charge le `.env` de la racine.
+
+  | Variable       | Obligatoire | Défaut        |
+  | -------------- | ----------- | ------------- |
+  | `DATABASE_URL` | oui         | —             |
+  | `API_PORT`     | non         | `3000`        |
+  | `NODE_ENV`     | non         | `development` |
+
+- **Tests** : `npx nx test api`. Les tests d'intégration démarrent un PostgreSQL jetable avec
+  [Testcontainers](https://node.testcontainers.org/) : Docker doit tourner.
+
 ## Vérifications
 
 | Commande               | Rôle                                                            |
