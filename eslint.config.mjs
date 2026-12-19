@@ -16,6 +16,8 @@ export default [
       '**/coverage',
       '**/.nx',
       '**/vitest.config.*.timestamp*',
+      '**/.expo',
+      '**/expo-env.d.ts',
     ],
   },
   {
