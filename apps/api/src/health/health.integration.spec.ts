@@ -7,10 +7,6 @@ import {
 import request from 'supertest';
 import { configureApp } from '../app/configure-app';
 
-/**
- * Test d'intégration de GET /health avec une vraie base PostgreSQL (Testcontainers).
- * Docker doit être disponible sur le poste et en CI.
- */
 describe('GET /health', () => {
   let container: StartedPostgreSqlContainer;
   let app: INestApplication;
@@ -19,8 +15,7 @@ describe('GET /health', () => {
     container = await new PostgreSqlContainer('postgres:18').start();
     process.env['DATABASE_URL'] = container.getConnectionUri();
     process.env['NODE_ENV'] = 'test';
-    // Import après la préparation de l'environnement : la configuration est validée
-    // au chargement du module racine.
+    // La configuration est validée à l'import du module racine.
     const { AppModule } = await import('../app/app.module.js');
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],

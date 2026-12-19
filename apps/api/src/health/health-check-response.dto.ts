@@ -4,7 +4,6 @@ import {
   getSchemaPath,
 } from '@nestjs/swagger';
 
-/** Résultat de la vérification d'une dépendance (base de données…). */
 export class HealthIndicatorDto {
   @ApiProperty({
     description: 'État de la dépendance : `up` si elle répond, `down` sinon.',
@@ -27,13 +26,11 @@ export class HealthIndicatorDto {
   message?: string;
 }
 
-/** Dictionnaire « nom de la dépendance → résultat ». */
 const indicatorMap = {
   type: 'object',
   additionalProperties: { $ref: getSchemaPath(HealthIndicatorDto) },
 } as const;
 
-/** Réponse de `GET /health`. */
 export class HealthCheckResponseDto {
   @ApiProperty({
     description:

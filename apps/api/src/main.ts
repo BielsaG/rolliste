@@ -5,7 +5,6 @@ import { AppModule } from './app/app.module';
 import { configureApp } from './app/configure-app';
 import type { Env } from './config/env';
 
-/** Démarre l'API Rolliste. */
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   configureApp(app);
@@ -14,16 +13,15 @@ async function bootstrap(): Promise<void> {
     .get('API_PORT', { infer: true });
   await app.listen(port);
 
-  // Signal attendu par « nx serve » pour savoir que le serveur est prêt.
+  // Signal attendu par « nx serve ».
   if (process.env['NX_READY_SIGNAL_SOCKET']) {
     try {
-      // Import dynamique, pour que webpack n'embarque pas ce module.
       const load = new Function('s', 'return import(s)') as (
         s: string,
       ) => Promise<{ emitReadySignal(server: unknown): boolean }>;
       (await load('@nx/js/ready-signal')).emitReadySignal(app.getHttpServer());
     } catch {
-      // @nx/js absent : lancement hors de Nx.
+      // Lancement hors de Nx.
     }
   }
   Logger.log(`API démarrée sur http://localhost:${port}`, 'Bootstrap');

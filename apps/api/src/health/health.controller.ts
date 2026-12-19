@@ -20,7 +20,6 @@ const DATABASE_DOWN = {
   responseTime: 3,
 };
 
-/** Sonde de santé, lue par l'orchestrateur et la supervision. */
 @ApiTags('Santé')
 @ApiExtraModels(HealthIndicatorDto)
 @Controller('health')
@@ -31,7 +30,7 @@ export class HealthController {
   ) {}
 
   @Get()
-  // La documentation automatique de Terminus est en anglais : on écrit la nôtre.
+  // Documentation automatique de Terminus en anglais : remplacée par la nôtre.
   @HealthCheck({ swaggerDocumentation: false })
   @ApiOperation({
     summary: "État de l'API et de sa base de données",
