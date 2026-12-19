@@ -10,3 +10,7 @@
 
 # Arbre des routes généré par TanStack Router (versionné, non formaté)
 **/routeTree.gen.ts
+
+# Fichiers écrits par release-please
+/CHANGELOG.md
+/.release-please-manifest.json
