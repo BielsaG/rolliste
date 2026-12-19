@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { Env } from '../config/env';
 
-const API_VERSION = '0.0.0'; // x-release-please-version
+const API_VERSION = '0.1.0'; // x-release-please-version
 
 export const OPENAPI_PATH = 'docs';
 
