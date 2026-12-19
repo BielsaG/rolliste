@@ -10,11 +10,9 @@ on:
   push:
     branches: [main, 'feat/SP-*']
 
-# Droits minimaux ; nx-set-shas lit l'historique des exécutions (actions: read).
-permissions:
-  contents: read
-  actions: read
-  pull-requests: read
+# Aucun droit par défaut : chaque job déclare les siens (actions: read pour nx-set-shas).
+# Les paquets s'installent sans leurs scripts (npm ci --ignore-scripts).
+permissions: {}
 
 # Une nouvelle exécution sur la même branche annule la précédente.
 concurrency:
@@ -29,6 +27,9 @@ jobs:
   secrets:
     name: Secrets (gitleaks)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,6 +41,9 @@ jobs:
   quality:
     name: Qualité (lint, formatage, typage)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,7 +52,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
           main-branch-name: ${{ env.NX_MAIN_BRANCH }}
@@ -68,6 +72,9 @@ jobs:
     name: Build
     needs: [secrets, quality]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,7 +83,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
           main-branch-name: ${{ env.NX_MAIN_BRANCH }}
@@ -92,6 +99,9 @@ jobs:
     name: Tests (couverture)
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -100,7 +110,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
           main-branch-name: ${{ env.NX_MAIN_BRANCH }}
@@ -122,7 +132,11 @@ jobs:
   sonar:
     name: Analyse SonarQube
     needs: test
+    # L'offre gratuite de SonarQube Cloud n'analyse que les PR et la branche main.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
