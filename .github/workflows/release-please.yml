@@ -1,0 +1,33 @@
+# Versions : à chaque arrivée sur main, release-please ouvre (ou met à jour) la PR de version
+# (CHANGELOG.md, package.json). La fusionner crée l'étiquette et la release GitHub.
+# Le jeton vient de l'application GitHub « rolliste-release » : une PR ouverte avec le
+# GITHUB_TOKEN ne déclencherait pas la CI, et les règles de main la bloqueraient.
+name: Versions
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    steps:
+      - name: Jeton de l'application de versions
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
