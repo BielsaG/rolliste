@@ -1,0 +1,44 @@
+# Ferme les tickets liés dès qu'une PR est fusionnée dans une branche de sprint :
+# - le ticket du titre de la PR (« type(RL-XXX): … » → issue XXX, convention RL = numéro d'issue) ;
+# - les tickets cités dans la description (« Closes #XXX », « Fixes #XXX »…).
+# GitHub ne le fait qu'à la fusion dans la branche par défaut (main).
+name: Fermeture des tickets
+
+on:
+  pull_request:
+    types: [closed]
+    branches: ['feat/SP-*']
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  close:
+    name: Fermer les tickets liés
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fermer les tickets du titre et de la description
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          from_title=$(printf '%s' "$PR_TITLE" \
+            | grep -oE '\(RL-[0-9]+\)' | grep -oE '[0-9]+' | sed 's/^0*//' || true)
+          from_body=$(printf '%s' "$PR_BODY" \
+            | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?) #[0-9]+' \
+            | grep -oE '[0-9]+' || true)
+          issues=$(printf '%s\n%s\n' "$from_title" "$from_body" | grep -E '^[0-9]+$' | sort -un || true)
+          if [ -z "$issues" ]; then
+            echo "Aucun ticket trouvé dans le titre ni dans la description de la PR."
+            exit 0
+          fi
+          for n in $issues; do
+            gh issue close "$n" --reason completed \
+              --comment "Fermé par la fusion de #$PR_NUMBER dans \`$BASE_REF\`."
+          done

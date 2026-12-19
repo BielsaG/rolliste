@@ -1,0 +1,41 @@
+name: Tâche technique
+description: Outillage, infrastructure ou socle technique, sans comportement visible.
+title: 'RL-XXX - [CODE] '
+# Ajout automatique au tableau « Rolliste — Développement ».
+projects: ['BielsaG/4']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Titre : `RL-XXX - [CODE] Libellé` (CODE parmi MOBILE, WEB, API, LIB, INFRA). Les cas de test ne sont ajoutés que s'ils sont utiles.
+  - type: input
+    id: fonctionnalite
+    attributes:
+      label: Fonctionnalité
+      description: Une phrase sur ce qu'il y a à faire.
+    validations:
+      required: true
+  - type: input
+    id: prerequis
+    attributes:
+      label: Pré-requis
+      placeholder: '#1 (RL-001)'
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Puces courtes, une action par puce.
+      value: '- '
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Liens vers la documentation officielle utilisée.
+  - type: textarea
+    id: cas-de-test
+    attributes:
+      label: Cas de test
+      description: Facultatif pour une tâche technique.
+      render: gherkin

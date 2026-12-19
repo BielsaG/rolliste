@@ -1,0 +1,153 @@
+# Intégration continue : vérifie chaque PR et chaque push vers main et les branches de sprint.
+# Enchaînement : secrets ‖ qualité → build → tests (couverture lcov) → analyse SonarQube.
+# Les actions sont figées par SHA complet (sécurité de la chaîne d'approvisionnement) ;
+# la version lisible est en commentaire.
+name: CI
+
+on:
+  pull_request:
+    branches: [main, 'feat/SP-*']
+  push:
+    branches: [main, 'feat/SP-*']
+
+# Aucun droit par défaut : chaque job déclare les siens (actions: read pour nx-set-shas).
+# Les paquets s'installent sans leurs scripts (npm ci --ignore-scripts).
+permissions: {}
+
+# Une nouvelle exécution sur la même branche annule la précédente.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Base de comparaison de nx affected : la branche cible de la PR, sinon la branche poussée.
+  NX_MAIN_BRANCH: ${{ github.base_ref || github.ref_name }}
+
+jobs:
+  secrets:
+    name: Secrets (gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  quality:
+    name: Qualité (lint, formatage, typage)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+        with:
+          main-branch-name: ${{ env.NX_MAIN_BRANCH }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .nx/cache
+          key: nx-quality-${{ runner.os }}-${{ github.sha }}
+          restore-keys: nx-quality-${{ runner.os }}-
+      - name: Formatage
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Typage
+        run: npx nx affected -t typecheck
+
+  build:
+    name: Build
+    needs: [secrets, quality]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+        with:
+          main-branch-name: ${{ env.NX_MAIN_BRANCH }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .nx/cache
+          key: nx-build-${{ runner.os }}-${{ github.sha }}
+          restore-keys: nx-build-${{ runner.os }}-
+      - name: Build des projets touchés
+        run: npx nx affected -t build
+
+  test:
+    name: Tests (couverture)
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+        with:
+          main-branch-name: ${{ env.NX_MAIN_BRANCH }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .nx/cache
+          key: nx-test-${{ runner.os }}-${{ github.sha }}
+          restore-keys: nx-test-${{ runner.os }}-
+      - name: Tests des projets touchés, avec couverture
+        run: npx nx affected -t test --coverage
+      # Rapports lcov conservés pour l'analyse SonarQube (RL-023).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  sonar:
+    name: Analyse SonarQube
+    needs: test
+    # L'offre gratuite de SonarQube Cloud n'analyse que les PR et la branche main.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Historique complet : nécessaire pour détecter le nouveau code.
+          fetch-depth: 0
+      # Pas de rapport tant qu'aucun projet n'a de tests : l'étape ne bloque pas.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: coverage
+          path: coverage
+      - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
