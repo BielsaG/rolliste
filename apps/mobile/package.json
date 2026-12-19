@@ -22,7 +22,12 @@
     "coverageDirectory": "../../coverage/apps/mobile",
     "coverageReporters": [
       "text",
-      "lcov"
+      [
+        "lcov",
+        {
+          "projectRoot": "../.."
+        }
+      ]
     ],
     "collectCoverageFrom": [
       "src/**/*.{ts,tsx}"
