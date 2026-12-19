@@ -106,6 +106,21 @@ La barrière de qualité _Sonar way_ s'applique au **nouveau code** : couverture
 notes A en fiabilité, sécurité et maintenabilité, points sensibles de sécurité tous relus. Son
 résultat s'affiche dans chaque PR.
 
+## Versions
+
+Les versions suivent [SemVer](https://semver.org/lang/fr/) et sont calculées par
+[release-please](https://github.com/googleapis/release-please) à partir des titres de PR
+(Conventional Commits) arrivés sur `main` :
+
+- `feat` → version mineure, `fix` → correctif ; avant 1.0.0, un changement cassant (`!`) ne monte
+  que la mineure ; première version : 0.1.0 ;
+- release-please ouvre une PR de version (`CHANGELOG.md`, `package.json`) ; la fusionner crée
+  l'étiquette et la release GitHub ;
+- rubriques du CHANGELOG : Fonctionnalités, Corrections, Performances, Annulations, Maintenance.
+
+Le titre de chaque PR est vérifié par la CI ([`pr-title.yml`](.github/workflows/pr-title.yml)) :
+`type(RL-XXX): description` (ou `type(SP-XX): …` pour la fin de sprint).
+
 ## Contribuer
 
 - Tickets : issues `RL-XXX` suivies dans le tableau du projet GitHub.
