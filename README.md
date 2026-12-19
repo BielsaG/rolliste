@@ -78,6 +78,14 @@ de passe du compte de test viennent du `.env`.
 Après une modification du fichier, le realm doit être réimporté : supprimer le realm `rolliste`
 dans la console d'administration, puis `docker compose restart keycloak`.
 
+## Lancer le projet
+
+```bash
+npm run dev   # démarre Docker (base, Keycloak), puis l'API et le site MJ
+```
+
+L'application joueur se lance à part, voir plus bas.
+
 ## API (`apps/api`)
 
 API NestJS, point de composition du monolithe modulaire.
@@ -121,6 +129,20 @@ npx nx test mobile                              # tests Jest (jest-expo)
   même réseau Wi-Fi.
 - **Adresse de l'API** : `EXPO_PUBLIC_API_URL`, validée au démarrage. Sur téléphone, `localhost`
   désigne le téléphone : mettre l'adresse IP du PC (`http://192.168.x.x:3000`).
+
+## Site MJ (`apps/web`)
+
+React + Vite, avec TanStack Router (routes par fichiers dans `src/routes/`) et TanStack Query.
+
+```bash
+cp apps/web/.env.example apps/web/.env   # une seule fois
+npx nx serve web                         # http://localhost:5173 (démarre aussi l'API)
+npx nx test web                          # tests Vitest
+```
+
+- **Adresse de l'API** : `VITE_API_URL` dans `apps/web/.env`, validée au démarrage.
+- `src/routeTree.gen.ts` est généré par TanStack Router : il est versionné, mais ne se modifie pas
+  à la main.
 
 ## Vérifications
 

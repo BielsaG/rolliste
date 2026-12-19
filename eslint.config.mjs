@@ -18,6 +18,8 @@ export default [
       '**/vitest.config.*.timestamp*',
       '**/.expo',
       '**/expo-env.d.ts',
+      '**/routeTree.gen.ts',
+      '**/vite.config.*.timestamp*',
     ],
   },
   {
