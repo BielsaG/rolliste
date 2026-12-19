@@ -4,3 +4,6 @@
 /.nx/cache
 /.nx/workspace-data
 .nx/self-healing
+# Fichiers générés par Expo
+**/.expo
+**/expo-env.d.ts

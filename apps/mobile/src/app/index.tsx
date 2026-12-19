@@ -1,0 +1,24 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+/** Écran d'accueil provisoire. */
+export default function HomeScreen() {
+  return (
+    <View style={styles.container}>
+      <Text accessibilityRole="header" style={styles.title}>
+        Rolliste
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: '700',
+  },
+});
