@@ -7,3 +7,6 @@
 # Fichiers générés par Expo
 **/.expo
 **/expo-env.d.ts
+
+# Arbre des routes généré par TanStack Router (versionné, non formaté)
+**/routeTree.gen.ts
