@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { IdentityModule } from '@rolliste/identity';
+import { AuthModule } from '../auth/auth.module';
 import { validateEnv } from '../config/env';
 import { HealthModule } from '../health/health.module';
 
@@ -11,7 +13,9 @@ import { HealthModule } from '../health/health.module';
       ignoreEnvFile: true,
       validate: validateEnv,
     }),
+    AuthModule,
     HealthModule,
+    IdentityModule,
   ],
 })
 export class AppModule {}

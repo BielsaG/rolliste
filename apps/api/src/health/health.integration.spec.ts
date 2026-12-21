@@ -14,6 +14,8 @@ describe('GET /health', () => {
   beforeAll(async () => {
     container = await new PostgreSqlContainer('postgres:18').start();
     process.env['DATABASE_URL'] = container.getConnectionUri();
+    process.env['KEYCLOAK_ISSUER_URL'] =
+      'http://localhost:8080/realms/rolliste';
     process.env['NODE_ENV'] = 'test';
     // La configuration est validée à l'import du module racine.
     const { AppModule } = await import('../app/app.module.js');

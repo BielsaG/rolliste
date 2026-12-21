@@ -101,18 +101,26 @@ npx nx serve api    # compile, démarre et relance l'API à chaque modification
 | Route         | Rôle                                                                       |
 | ------------- | -------------------------------------------------------------------------- |
 | `GET /health` | état de l'API et de PostgreSQL : 200 si tout répond, 503 sinon             |
+| `GET /me`     | pseudo du joueur connecté (jeton obligatoire)                              |
 | `/docs`       | documentation OpenAPI interactive (JSON sur `/docs-json`), hors production |
 
 - **Configuration** : variables d'environnement, validées au démarrage (schéma Zod dans
   [`apps/api/src/config/env.ts`](apps/api/src/config/env.ts)). Une variable absente ou invalide
   arrête l'API avec un message qui la nomme. En local, Nx charge le `.env` de la racine.
 
-  | Variable       | Obligatoire | Défaut        |
-  | -------------- | ----------- | ------------- |
-  | `DATABASE_URL` | oui         | —             |
-  | `API_PORT`     | non         | `3000`        |
-  | `NODE_ENV`     | non         | `development` |
+  | Variable              | Obligatoire | Défaut        |
+  | --------------------- | ----------- | ------------- |
+  | `DATABASE_URL`        | oui         | —             |
+  | `KEYCLOAK_ISSUER_URL` | oui         | —             |
+  | `API_PORT`            | non         | `3000`        |
+  | `NODE_ENV`            | non         | `development` |
 
+- **Authentification** ([ADR 0014](https://github.com/BielsaG/jdr-app/blob/main/docs/adr/0014-validation-des-jetons.md)) :
+  toutes les routes exigent un jeton Keycloak (`Authorization: Bearer …`), sauf `/health` et
+  `/docs`. L'API vérifie la signature avec les clés publiques du realm, l'émetteur, le
+  destinataire `rolliste-api` et l'expiration ; sinon elle répond 401. Une route publique est
+  marquée `@Public()`.
+- **Modules métier** : dans `libs/backend/` ; `identity` porte la route `/me`.
 - **Tests** : `npx nx test api`. Les tests d'intégration démarrent un PostgreSQL jetable avec
   [Testcontainers](https://node.testcontainers.org/) : Docker doit tourner.
 

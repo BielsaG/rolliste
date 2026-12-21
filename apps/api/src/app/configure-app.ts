@@ -21,6 +21,7 @@ export function configureApp(app: INestApplication): void {
           "API de Rolliste, l'application compagnon des parties de jeu de rôle sur table.",
         )
         .setVersion(API_VERSION)
+        .addBearerAuth()
         .build(),
     );
     SwaggerModule.setup(OPENAPI_PATH, app, document);

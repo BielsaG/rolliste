@@ -7,6 +7,8 @@ describe('configureApp en production', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
+    process.env['KEYCLOAK_ISSUER_URL'] =
+      'http://localhost:8080/realms/rolliste';
     process.env['NODE_ENV'] = 'production';
     process.env['DATABASE_URL'] = 'postgresql://user:pass@localhost:1/none';
     const { AppModule } = await import('./app.module.js');
