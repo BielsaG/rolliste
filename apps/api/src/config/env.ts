@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Variables d'environnement de l'API, validées au démarrage. */
-export const envSchema = z.object({
+const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
     .default('development'),

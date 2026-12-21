@@ -5,7 +5,7 @@ import type { Env } from '../config/env';
 
 const API_VERSION = '0.1.0'; // x-release-please-version
 
-export const OPENAPI_PATH = 'docs';
+const OPENAPI_PATH = 'docs';
 
 /** Réglages communs au démarrage et aux tests. */
 export function configureApp(app: INestApplication): void {
