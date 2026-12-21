@@ -42,6 +42,9 @@ Les services nécessaires au développement (PostgreSQL 18 et Keycloak) tournent
 
 **Prérequis** : Docker avec Docker Compose v2.
 
+La configuration est rangée dans [`docker/compose.yaml`](docker/compose.yaml). La variable
+`COMPOSE_FILE` du `.env` permet de lancer `docker compose` depuis la racine du dépôt.
+
 ```bash
 cp .env.example .env   # une seule fois ; valeurs factices réservées au développement
 npm run env:up         # démarre les services et attend qu'ils soient prêts
