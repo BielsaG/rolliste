@@ -5,7 +5,7 @@ import type { Env } from '../config/env';
 
 const API_VERSION = '0.1.0'; // x-release-please-version
 
-export const OPENAPI_PATH = 'docs';
+const OPENAPI_PATH = 'docs';
 
 /** Réglages communs au démarrage et aux tests. */
 export function configureApp(app: INestApplication): void {
@@ -21,6 +21,7 @@ export function configureApp(app: INestApplication): void {
           "API de Rolliste, l'application compagnon des parties de jeu de rôle sur table.",
         )
         .setVersion(API_VERSION)
+        .addBearerAuth()
         .build(),
     );
     SwaggerModule.setup(OPENAPI_PATH, app, document);

@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
 /** Variables d'environnement de l'API, validées au démarrage. */
-export const envSchema = z.object({
+const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
     .default('development'),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  /** Adresse du realm Keycloak, émetteur des jetons. */
+  KEYCLOAK_ISSUER_URL: z.url({ protocol: /^https?$/ }),
 });
 
 export type Env = z.infer<typeof envSchema>;
