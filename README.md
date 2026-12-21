@@ -159,21 +159,30 @@ npx nx test web                          # tests Vitest
 ## Intégration continue
 
 Chaque PR et chaque push vers `main` ou une branche de sprint (`feat/SP-*`) déclenche le workflow
-[`ci.yml`](.github/workflows/ci.yml). Seuls les projets touchés sont vérifiés (`nx affected`).
+[`ci.yml`](.github/workflows/ci.yml). Seuls les projets touchés sont vérifiés (`nx affected`), sauf par Lighthouse, qui audite toujours les
+deux applications web.
 
-| Étape              | Contenu                                                    |
-| ------------------ | ---------------------------------------------------------- |
-| Secrets            | recherche de secrets dans l'historique (gitleaks)          |
-| Qualité            | formatage, lint, typage (en parallèle des secrets)         |
-| Build              | construction des projets touchés                           |
-| Tests (couverture) | tests des projets touchés, rapports lcov conservés 7 jours |
-| Analyse SonarQube  | qualité du code et barrière de qualité _Sonar way_         |
+| Étape              | Contenu                                                       |
+| ------------------ | ------------------------------------------------------------- |
+| Secrets            | recherche de secrets dans l'historique (gitleaks)             |
+| Qualité            | formatage, lint, typage (en parallèle des secrets)            |
+| Build              | construction des projets touchés                              |
+| Tests (couverture) | tests des projets touchés, rapports lcov conservés 7 jours    |
+| Analyse SonarQube  | qualité du code et barrière de qualité _Sonar way_            |
+| Lighthouse         | audit du site MJ et de la version web de l'application joueur |
 
 Une étape en échec arrête la suite.
 
 La barrière de qualité _Sonar way_ s'applique au **nouveau code** : couverture des tests ≥ 80 %,
 notes A en fiabilité, sécurité et maintenabilité, points sensibles de sécurité tous relus. Son
 résultat s'affiche dans chaque PR.
+
+L'audit Lighthouse (après le build) bloque la fusion sous ces scores : performance ≥ 80,
+accessibilité ≥ 90, bonnes pratiques ≥ 90 (seuils dans `apps/web/lighthouserc.json` et
+`apps/mobile/lighthouserc.json`). Les scores s'affichent dans le résumé de l'exécution de la CI ;
+le rapport complet est publié sur le stockage public temporaire de Lighthouse CI (lien gardé
+7 jours) et dans les artefacts de la CI. Avec l'application GitHub « Lighthouse CI » et le secret
+`LHCI_GITHUB_APP_TOKEN`, un contrôle `lhci` sur la PR mène directement au rapport.
 
 ## Versions
 
@@ -206,13 +215,13 @@ Le titre de chaque PR est vérifié par la CI ([`pr-title.yml`](.github/workflow
 
 Deux règles de protection (rulesets GitHub), exportées dans [`.github/rulesets/`](.github/rulesets/) :
 
-| Règle                               | `main`                           | `feat/SP-*`                      |
-| ----------------------------------- | -------------------------------- | -------------------------------- |
-| PR obligatoire (pas de push direct) | oui                              | oui                              |
-| Push forcé                          | interdit                         | interdit                         |
-| Suppression de la branche           | interdite                        | permise (fin de sprint)          |
-| Méthode de fusion                   | commit de fusion                 | squash                           |
-| Contrôles obligatoires              | CI (5 jobs) + barrière SonarQube | CI (5 jobs) + barrière SonarQube |
+| Règle                               | `main`                                | `feat/SP-*`                           |
+| ----------------------------------- | ------------------------------------- | ------------------------------------- |
+| PR obligatoire (pas de push direct) | oui                                   | oui                                   |
+| Push forcé                          | interdit                              | interdit                              |
+| Suppression de la branche           | interdite                             | permise (fin de sprint)               |
+| Méthode de fusion                   | commit de fusion                      | squash                                |
+| Contrôles obligatoires              | CI (7 contrôles) + barrière SonarQube | CI (7 contrôles) + barrière SonarQube |
 
 Un fichier exporté peut être réimporté dans _Settings → Rules → Rulesets → Import a ruleset_.
 
