@@ -1,7 +1,5 @@
 <!-- Titre de la PR au format d'un commit : type(RL-XXX): description en français -->
 
-Closes #
-
 ## Changements
 
 -
