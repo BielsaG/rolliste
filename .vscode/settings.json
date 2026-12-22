@@ -1,4 +1,10 @@
 {
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "quickfix.biome": "never",
+    "source.organizeImports.biome": "never"
+  },
   "json.schemaDownload.trustedDomains": {
     "https://raw.githubusercontent.com/googleapis/release-please/": true
   }
