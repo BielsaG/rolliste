@@ -6,7 +6,6 @@ import type { Env } from '../config/env';
 const API_VERSION = '0.1.0'; // x-release-please-version
 
 const ROUTE_PREFIX = 'api';
-/** Version par défaut des routes (ADR 0015) : `/api/v1/…`. */
 const ROUTE_VERSION = '1';
 const OPENAPI_PATH = `${ROUTE_PREFIX}/v${ROUTE_VERSION}/docs`;
 

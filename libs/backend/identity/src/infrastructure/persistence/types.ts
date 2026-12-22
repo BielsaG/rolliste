@@ -1,6 +1,6 @@
 import type { Generated } from 'kysely';
 
-/** Colonnes en `snake_case` en base, converties par `CamelCasePlugin` (ADR 0013). */
+/** Colonnes en `snake_case` en base, converties par `CamelCasePlugin`. */
 export interface ProfileTable {
   id: Generated<string>;
   keycloakId: string;
