@@ -24,8 +24,8 @@ describe('configureApp en production', () => {
     await app?.close();
   });
 
-  it('ne sert pas /docs', async () => {
-    const response = await request(app.getHttpServer()).get('/docs');
+  it('ne sert pas la documentation OpenAPI', async () => {
+    const response = await request(app.getHttpServer()).get('/api/v1/docs');
 
     expect(response.status).toBe(404);
   });

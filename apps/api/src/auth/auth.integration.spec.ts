@@ -57,7 +57,7 @@ function signToken(
   return `${content}.${signature}`;
 }
 
-describe('Jeton de connexion et GET /me', () => {
+describe('Jeton de connexion et GET /api/v1/me', () => {
   const { publicKey, privateKey } = generateKeyPairSync('rsa', {
     modulusLength: 2048,
   });
@@ -108,7 +108,7 @@ describe('Jeton de connexion et GET /me', () => {
   });
 
   const getMe = (token?: string) => {
-    const call = request(app.getHttpServer()).get('/me');
+    const call = request(app.getHttpServer()).get('/api/v1/me');
     return token ? call.set('Authorization', `Bearer ${token}`) : call;
   };
 
@@ -172,10 +172,12 @@ describe('Jeton de connexion et GET /me', () => {
   });
 
   it('laisse la documentation OpenAPI accessible sans jeton et y décrit GET /me', async () => {
-    const response = await request(app.getHttpServer()).get('/docs-json');
+    const response = await request(app.getHttpServer()).get(
+      '/api/v1/docs-json',
+    );
 
     expect(response.status).toBe(200);
-    const me = response.body.paths['/me'].get;
+    const me = response.body.paths['/api/v1/me'].get;
     expect(me.security).toEqual([{ bearer: [] }]);
     expect(me.responses['200'].content['application/json'].schema).toEqual({
       $ref: '#/components/schemas/MeResponseDto',

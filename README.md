@@ -99,11 +99,11 @@ npm run db:migrate  # met la base à jour (à relancer après chaque nouvelle mi
 npx nx serve api    # compile, démarre et relance l'API à chaque modification
 ```
 
-| Route         | Rôle                                                                       |
-| ------------- | -------------------------------------------------------------------------- |
-| `GET /health` | état de l'API et de PostgreSQL : 200 si tout répond, 503 sinon             |
-| `GET /me`     | pseudo et tag du joueur connecté (jeton obligatoire)                       |
-| `/docs`       | documentation OpenAPI interactive (JSON sur `/docs-json`), hors production |
+| Route                | Rôle                                                                              |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `GET /api/v1/health` | état de l'API et de PostgreSQL : 200 si tout répond, 503 sinon                    |
+| `GET /api/v1/me`     | pseudo et tag du joueur connecté (jeton obligatoire)                              |
+| `/api/v1/docs`       | documentation OpenAPI interactive (JSON sur `/api/v1/docs-json`), hors production |
 
 - **Configuration** : variables d'environnement, validées au démarrage (schéma Zod dans
   [`apps/api/src/config/env.ts`](apps/api/src/config/env.ts)). Une variable absente ou invalide
@@ -117,11 +117,11 @@ npx nx serve api    # compile, démarre et relance l'API à chaque modification
   | `NODE_ENV`            | non         | `development` |
 
 - **Authentification** ([ADR 0014](https://github.com/BielsaG/jdr-app/blob/main/docs/adr/0014-validation-des-jetons.md)) :
-  toutes les routes exigent un jeton Keycloak (`Authorization: Bearer …`), sauf `/health` et
-  `/docs`. L'API vérifie la signature avec les clés publiques du realm, l'émetteur, le
+  toutes les routes exigent un jeton Keycloak (`Authorization: Bearer …`), sauf `/api/v1/health`
+  et `/api/v1/docs`. L'API vérifie la signature avec les clés publiques du realm, l'émetteur, le
   destinataire `rolliste-api` et l'expiration ; sinon elle répond 401. Une route publique est
   marquée `@Public()`.
-- **Modules métier** : dans `libs/backend/` ; `identity` porte la route `/me`.
+- **Modules métier** : dans `libs/backend/` ; `identity` porte la route `/api/v1/me`.
 - **Base de données** ([ADR 0013](https://github.com/BielsaG/jdr-app/blob/main/docs/adr/0013-acces-donnees-kysely.md)) :
   requêtes Kysely, un schéma PostgreSQL par module. Chaque module déclare ses migrations ;
   `npm run db:migrate` les applique toutes, sans démarrer l'API (point d'entrée
