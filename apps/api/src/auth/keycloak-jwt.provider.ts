@@ -11,7 +11,7 @@ import type { Env } from '../config/env';
 /** Destinataire attendu des jetons (client `rolliste-api` de Keycloak). */
 export const API_AUDIENCE = 'rolliste-api';
 
-/** Vérifie les jetons émis par Keycloak avec les clés publiques du realm (ADR 0014). */
+/** Vérifie les jetons émis par Keycloak avec les clés publiques du realm. */
 @Injectable()
 export class KeycloakJwtProvider extends JwtBearerProvider<AuthenticatedPlayer> {
   constructor(
