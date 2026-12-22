@@ -95,13 +95,14 @@ API NestJS, point de composition du monolithe modulaire.
 
 ```bash
 npm run env:up      # la base doit tourner
+npm run db:migrate  # met la base à jour (à relancer après chaque nouvelle migration)
 npx nx serve api    # compile, démarre et relance l'API à chaque modification
 ```
 
 | Route         | Rôle                                                                       |
 | ------------- | -------------------------------------------------------------------------- |
 | `GET /health` | état de l'API et de PostgreSQL : 200 si tout répond, 503 sinon             |
-| `GET /me`     | pseudo du joueur connecté (jeton obligatoire)                              |
+| `GET /me`     | pseudo et tag du joueur connecté (jeton obligatoire)                       |
 | `/docs`       | documentation OpenAPI interactive (JSON sur `/docs-json`), hors production |
 
 - **Configuration** : variables d'environnement, validées au démarrage (schéma Zod dans
@@ -121,6 +122,10 @@ npx nx serve api    # compile, démarre et relance l'API à chaque modification
   destinataire `rolliste-api` et l'expiration ; sinon elle répond 401. Une route publique est
   marquée `@Public()`.
 - **Modules métier** : dans `libs/backend/` ; `identity` porte la route `/me`.
+- **Base de données** ([ADR 0013](https://github.com/BielsaG/jdr-app/blob/main/docs/adr/0013-acces-donnees-kysely.md)) :
+  requêtes Kysely, un schéma PostgreSQL par module. Chaque module déclare ses migrations ;
+  `npm run db:migrate` les applique toutes, sans démarrer l'API (point d'entrée
+  [`apps/api/src/migrate.ts`](apps/api/src/migrate.ts)).
 - **Tests** : `npx nx test api`. Les tests d'intégration démarrent un PostgreSQL jetable avec
   [Testcontainers](https://node.testcontainers.org/) : Docker doit tourner.
 

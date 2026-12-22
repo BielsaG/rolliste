@@ -1,10 +1,17 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import {
+  PostgreSqlContainer,
+  type StartedPostgreSqlContainer,
+} from '@testcontainers/postgresql';
+import { Kysely, PostgresDialect } from 'kysely';
 import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { Pool } from 'pg';
 import request from 'supertest';
 import { configureApp } from '../app/configure-app';
+import { runMigrations } from '../database/run-migrations';
 import { API_AUDIENCE } from './keycloak-jwt.provider';
 
 const REALM_PATH = '/realms/rolliste';
@@ -54,6 +61,7 @@ describe('Jeton de connexion et GET /me', () => {
   const { publicKey, privateKey } = generateKeyPairSync('rsa', {
     modulusLength: 2048,
   });
+  let container: StartedPostgreSqlContainer;
   let jwksServer: Server;
   let issuer: string;
   let app: INestApplication;
@@ -69,11 +77,19 @@ describe('Jeton de connexion et GET /me', () => {
   });
 
   beforeAll(async () => {
+    container = await new PostgreSqlContainer('postgres:18').start();
+    const db = new Kysely<unknown>({
+      dialect: new PostgresDialect({
+        pool: new Pool({ connectionString: container.getConnectionUri() }),
+      }),
+    });
+    await runMigrations(db);
+    await db.destroy();
     jwksServer = await startJwksServer(publicKey);
     const { port } = jwksServer.address() as AddressInfo;
     issuer = `http://localhost:${port}${REALM_PATH}`;
     process.env['KEYCLOAK_ISSUER_URL'] = issuer;
-    process.env['DATABASE_URL'] = 'postgresql://user:pass@localhost:1/none';
+    process.env['DATABASE_URL'] = container.getConnectionUri();
     process.env['NODE_ENV'] = 'test';
     // La configuration est validée à l'import du module racine.
     const { AppModule } = await import('../app/app.module.js');
@@ -88,6 +104,7 @@ describe('Jeton de connexion et GET /me', () => {
   afterAll(async () => {
     await app?.close();
     await new Promise((resolve) => jwksServer?.close(resolve));
+    await container?.stop();
   });
 
   const getMe = (token?: string) => {
@@ -99,7 +116,11 @@ describe('Jeton de connexion et GET /me', () => {
     const response = await getMe(signToken(privateKey, validClaims()));
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ pseudo: 'Gandalf' });
+    expect(response.body).toEqual({
+      pseudo: 'Gandalf',
+      tag: expect.any(Number),
+      displayName: `Gandalf#${response.body.tag}`,
+    });
   });
 
   it('Cas non passant – sans jeton', async () => {
@@ -161,6 +182,11 @@ describe('Jeton de connexion et GET /me', () => {
     });
     expect(response.body.components.schemas.MeResponseDto.required).toEqual([
       'pseudo',
+      'tag',
+      'displayName',
     ]);
+    expect(me.responses['409'].description).toBe(
+      'Plus aucun tag libre pour ce pseudo.',
+    );
   });
 });

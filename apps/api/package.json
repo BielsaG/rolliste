@@ -61,6 +61,16 @@
             "buildTarget": "api:build:production"
           }
         }
+      },
+      "migrate": {
+        "executor": "nx:run-commands",
+        "dependsOn": [
+          "build"
+        ],
+        "cache": false,
+        "options": {
+          "command": "node apps/api/dist/migrate.js"
+        }
       }
     },
     "tags": [
@@ -77,6 +87,7 @@
     "@nestjs/swagger": "^12.1.3",
     "@nestjs/terminus": "^12.2.1",
     "@rolliste/identity": "*",
+    "kysely": "^0.29.10",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.0",

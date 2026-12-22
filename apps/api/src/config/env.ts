@@ -1,23 +1,41 @@
 import { z } from 'zod';
 
+const databaseEnvSchema = z.object({
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+});
+
 /** Variables d'environnement de l'API, validées au démarrage. */
-const envSchema = z.object({
+const envSchema = databaseEnvSchema.extend({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
     .default('development'),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   /** Adresse du realm Keycloak, émetteur des jetons. */
   KEYCLOAK_ISSUER_URL: z.url({ protocol: /^https?$/ }),
 });
 
 export type Env = z.infer<typeof envSchema>;
+export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;
 
 /**
  * @throws Error qui nomme chaque variable manquante ou invalide, sans afficher sa valeur.
  */
 export function validateEnv(config: Record<string, unknown>): Env {
-  const result = envSchema.safeParse(config);
+  return parseEnv(envSchema, config);
+}
+
+/** Variables utiles aux migrations, lancées sans le reste de l'API. */
+export function validateDatabaseEnv(
+  config: Record<string, unknown>,
+): DatabaseEnv {
+  return parseEnv(databaseEnvSchema, config);
+}
+
+function parseEnv<T extends z.ZodType>(
+  schema: T,
+  config: Record<string, unknown>,
+): z.infer<T> {
+  const result = schema.safeParse(config);
   if (result.success) {
     return result.data;
   }
