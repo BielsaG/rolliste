@@ -7,7 +7,7 @@ import {
 import request from 'supertest';
 import { configureApp } from '../app/configure-app';
 
-describe('GET /health', () => {
+describe('GET /api/v1/health', () => {
   let container: StartedPostgreSqlContainer;
   let app: INestApplication;
 
@@ -33,7 +33,7 @@ describe('GET /health', () => {
   });
 
   it('Cas passant – API et base de données disponibles', async () => {
-    const response = await request(app.getHttpServer()).get('/health');
+    const response = await request(app.getHttpServer()).get('/api/v1/health');
 
     expect(response.status).toBe(200);
     expect(Object.keys(response.body.details.database).sort()).toEqual([
@@ -44,11 +44,13 @@ describe('GET /health', () => {
   });
 
   it('expose la documentation OpenAPI hors production', async () => {
-    const response = await request(app.getHttpServer()).get('/docs-json');
+    const response = await request(app.getHttpServer()).get(
+      '/api/v1/docs-json',
+    );
 
     expect(response.status).toBe(200);
     expect(response.body.info.title).toBe('API Rolliste');
-    const responses = response.body.paths['/health'].get.responses;
+    const responses = response.body.paths['/api/v1/health'].get.responses;
     expect(responses['200'].description).toBe(
       "L'API et toutes ses dépendances répondent.",
     );
@@ -57,11 +59,17 @@ describe('GET /health', () => {
     );
   });
 
+  it('Cas non passant – route sans version', async () => {
+    const response = await request(app.getHttpServer()).get('/health');
+
+    expect(response.status).toBe(404);
+  });
+
   // Dernier test : il arrête la base.
   it('Cas non passant – base de données indisponible', async () => {
     await container.stop();
 
-    const response = await request(app.getHttpServer()).get('/health');
+    const response = await request(app.getHttpServer()).get('/api/v1/health');
 
     expect(response.status).toBe(503);
     expect(response.body.details.database).toMatchObject({
