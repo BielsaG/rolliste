@@ -15,6 +15,8 @@ export default defineConfig({
     environment: 'node',
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     reporters: ['default'],
+    // Démarrage des conteneurs PostgreSQL (Testcontainers).
+    hookTimeout: 120_000,
     coverage: {
       reportsDirectory: '../../../coverage/libs/backend/identity',
       reporter: ['text', ['lcov', { projectRoot: '../../..' }]],

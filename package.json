@@ -16,6 +16,7 @@
     "dev": "npm run env:up && nx serve web",
     "env:up": "docker compose up -d --wait",
     "env:down": "docker compose down",
+    "db:migrate": "nx run api:migrate --output-style=stream",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

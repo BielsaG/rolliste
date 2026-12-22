@@ -18,6 +18,8 @@
   "dependencies": {
     "@nestjs/authentication": "^1.0.0",
     "@nestjs/common": "^12.0.0",
-    "@nestjs/swagger": "^12.1.3"
+    "@nestjs/swagger": "^12.1.3",
+    "kysely": "^0.29.10",
+    "pg": "^8.23.1"
   }
 }
