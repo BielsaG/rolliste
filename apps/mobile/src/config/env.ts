@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   EXPO_PUBLIC_API_URL: z.url({ protocol: /^https?$/ }),
+  EXPO_PUBLIC_KEYCLOAK_ISSUER_URL: z.url({ protocol: /^https?$/ }),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -27,4 +28,5 @@ export function validateEnv(config: Record<string, string | undefined>): Env {
 // Expo n'injecte que les accès écrits en toutes lettres : process.env.EXPO_PUBLIC_…
 export const env = validateEnv({
   EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
+  EXPO_PUBLIC_KEYCLOAK_ISSUER_URL: process.env.EXPO_PUBLIC_KEYCLOAK_ISSUER_URL,
 });

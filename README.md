@@ -117,17 +117,39 @@ npx nx serve api    # compile, démarre et relance l'API à chaque modification
 Application Expo (React Native) avec Expo Router : Android, et version web de secours.
 
 ```bash
-cp apps/mobile/.env.example apps/mobile/.env   # une seule fois, puis y mettre l'adresse IP du PC
-cd apps/mobile && npx expo start                # QR code pour Expo Go ; touche « w » : navigateur
+cp apps/mobile/.env.example apps/mobile/.env   # une seule fois
+cd apps/mobile && npx expo start                # touche « w » : navigateur
 npx nx test mobile                              # tests Jest (jest-expo)
 ```
 
-- Expo se lance **directement** (pas par Nx) : c'est ce qui lui permet d'afficher le QR code et de
-  réagir au clavier. Il lit son propre `apps/mobile/.env`.
-- **Téléphone** : installer [Expo Go](https://expo.dev/go) ; le téléphone et le PC doivent être sur le
-  même réseau Wi-Fi.
-- **Adresse de l'API** : `EXPO_PUBLIC_API_URL`, validée au démarrage. Sur téléphone, `localhost`
-  désigne le téléphone : mettre l'adresse IP du PC (`http://192.168.x.x:3000`).
+- Expo se lance **directement** (pas par Nx), pour réagir au clavier. Il lit son propre
+  `apps/mobile/.env`.
+- **Adresses de l'API et de Keycloak** : `EXPO_PUBLIC_API_URL` et `EXPO_PUBLIC_KEYCLOAK_ISSUER_URL`,
+  validées au démarrage.
+
+### Sur un téléphone Android
+
+L'application s'essaie avec un **APK de développement** au nom de Rolliste.
+
+1. **Fabriquer l'APK** dans le cloud d'Expo (compte gratuit), puis l'installer depuis le lien obtenu.
+   À refaire seulement quand une bibliothèque native est ajoutée :
+
+   ```bash
+   cd apps/mobile
+   npx eas-cli login
+   npx eas-cli build --platform android --profile development
+   ```
+
+2. **Relier le téléphone** en USB, avec le débogage USB activé et `adb` installé sur le PC
+   (`sudo apt install adb`). À chaque branchement, donner au téléphone accès aux services du PC :
+
+   ```bash
+   adb reverse tcp:8081 tcp:8081   # Expo
+   adb reverse tcp:8080 tcp:8080   # Keycloak
+   adb reverse tcp:3000 tcp:3000   # API
+   ```
+
+3. Lancer `npx expo start` et ouvrir Rolliste sur le téléphone.
 
 ## Site MJ (`apps/web`)
 

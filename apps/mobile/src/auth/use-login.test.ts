@@ -1,0 +1,82 @@
+import { renderHook } from '@testing-library/react-native';
+import { exchangeCodeAsync, useAuthRequest } from 'expo-auth-session';
+import { saveTokens } from './token-storage';
+import { useLogin } from './use-login';
+
+jest.mock('expo-auth-session', () => ({
+  makeRedirectUri: () => 'rolliste://',
+  useAutoDiscovery: () => ({
+    tokenEndpoint: 'https://auth.rolliste.test/token',
+  }),
+  useAuthRequest: jest.fn(),
+  exchangeCodeAsync: jest.fn(),
+}));
+jest.mock('./token-storage', () => ({ saveTokens: jest.fn() }));
+
+/** Simule ce que le navigateur renvoie à l'application. */
+function mockBrowserResult(result: object) {
+  jest
+    .mocked(useAuthRequest)
+    .mockReturnValue([
+      { codeVerifier: 'secret-pkce' },
+      null,
+      async () => result,
+    ] as unknown as ReturnType<typeof useAuthRequest>);
+}
+
+function mockKeycloakTokens(tokens: object) {
+  jest
+    .mocked(exchangeCodeAsync)
+    .mockResolvedValue(tokens as Awaited<ReturnType<typeof exchangeCodeAsync>>);
+}
+
+describe('useLogin', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('échange le code avec le secret PKCE, puis range les jetons', async () => {
+    const tokens = { accessToken: 'acces', refreshToken: 'refresh' };
+    mockBrowserResult({ type: 'success', params: { code: 'code-temporaire' } });
+    mockKeycloakTokens(tokens);
+    const { result } = await renderHook(() => useLogin());
+
+    expect(await result.current.login()).toBe(true);
+
+    expect(exchangeCodeAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        code: 'code-temporaire',
+        extraParams: { code_verifier: 'secret-pkce' },
+      }),
+      expect.anything(),
+    );
+    expect(saveTokens).toHaveBeenCalledWith(tokens);
+  });
+
+  it('ne range rien quand le joueur ferme la page de connexion', async () => {
+    mockBrowserResult({ type: 'cancel' });
+    const { result } = await renderHook(() => useLogin());
+
+    expect(await result.current.login()).toBe(false);
+
+    expect(saveTokens).not.toHaveBeenCalled();
+  });
+
+  it('signale une connexion refusée par Keycloak', async () => {
+    mockBrowserResult({ type: 'error' });
+    const { result } = await renderHook(() => useLogin());
+
+    await expect(result.current.login()).rejects.toThrow('Connexion refusée');
+  });
+
+  it('signale un jeton de rafraîchissement absent', async () => {
+    mockBrowserResult({ type: 'success', params: { code: 'code-temporaire' } });
+    mockKeycloakTokens({ accessToken: 'acces' });
+    const { result } = await renderHook(() => useLogin());
+
+    await expect(result.current.login()).rejects.toThrow(
+      'Jeton de rafraîchissement absent',
+    );
+    expect(saveTokens).not.toHaveBeenCalled();
+  });
+});
