@@ -5,6 +5,12 @@ describe('validateEnv', () => {
     expect(env.EXPO_PUBLIC_API_URL).toBe('https://api.rolliste.test');
   });
 
+  it("lit l'adresse de Keycloak", () => {
+    expect(env.EXPO_PUBLIC_KEYCLOAK_ISSUER_URL).toBe(
+      'https://auth.rolliste.test/realms/rolliste',
+    );
+  });
+
   it('nomme la variable obligatoire absente', () => {
     expect(() => validateEnv({})).toThrow(
       'EXPO_PUBLIC_API_URL : variable obligatoire absente',
