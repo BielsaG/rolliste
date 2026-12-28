@@ -1,6 +1,10 @@
 import { deleteTokens, readTokens, saveTokens } from './token-storage.web';
 
-const tokens = { accessToken: 'jeton-acces', refreshToken: 'jeton-refresh' };
+const tokens = {
+  accessToken: 'jeton-acces',
+  refreshToken: 'jeton-refresh',
+  expiresAt: 1_300_000,
+};
 
 describe('token-storage (web)', () => {
   beforeEach(async () => {

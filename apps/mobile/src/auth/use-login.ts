@@ -8,9 +8,9 @@ import { maybeCompleteAuthSession } from 'expo-web-browser';
 import { Platform } from 'react-native';
 import { env } from '@/config/env';
 import { useColors } from '@/theme/use-colors';
+import { CLIENT_ID, toTokens } from './keycloak';
 import { saveTokens } from './token-storage';
 
-const CLIENT_ID = 'rolliste-mobile';
 // Keycloak refuse « rolliste:// » : il faut la forme « rolliste:/// ».
 const REDIRECT_URI = makeRedirectUri({ native: 'rolliste:///' });
 // offline_access : session longue, réservée au téléphone.
@@ -63,7 +63,7 @@ export function useLogin() {
     }
 
     // 2. Échanger le code temporaire contre les jetons
-    const { accessToken, refreshToken } = await exchangeCodeAsync(
+    const response = await exchangeCodeAsync(
       {
         clientId: CLIENT_ID,
         redirectUri: REDIRECT_URI,
@@ -72,12 +72,9 @@ export function useLogin() {
       },
       discovery,
     );
-    if (!refreshToken) {
-      throw new Error('Jeton de rafraîchissement absent');
-    }
 
     // 3. Ranger les jetons
-    await saveTokens({ accessToken, refreshToken });
+    await saveTokens(toTokens(response));
     return true;
   }
 

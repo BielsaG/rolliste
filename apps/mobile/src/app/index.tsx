@@ -1,27 +1,18 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { useLogin } from '@/auth/use-login';
+import { Redirect } from 'expo-router';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { LoginButton } from '@/auth/login-button';
+import { useSession } from '@/auth/use-session';
 import { createHomeStyles } from '@/styles/home.styles';
 import { useColors } from '@/theme/use-colors';
 
 /** Écran d'accueil provisoire. */
 export default function HomeScreen() {
-  const styles = createHomeStyles(useColors());
-  const router = useRouter();
-  const { login, isReady } = useLogin();
-  const [hasError, setHasError] = useState(false);
+  const colors = useColors();
+  const styles = createHomeStyles(colors);
+  const { status, retry } = useSession();
 
-  async function handleLogin() {
-    setHasError(false);
-    try {
-      const isConnected = await login();
-      if (isConnected) {
-        router.replace('/parties');
-      }
-    } catch {
-      setHasError(true);
-    }
+  if (status === 'connected') {
+    return <Redirect href="/parties" />;
   }
 
   return (
@@ -29,18 +20,26 @@ export default function HomeScreen() {
       <Text accessibilityRole="header" style={styles.title}>
         Rolliste
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        disabled={!isReady}
-        onPress={handleLogin}
-        style={[styles.button, !isReady && styles.buttonDisabled]}
-      >
-        <Text style={styles.buttonText}>Se connecter</Text>
-      </Pressable>
-      {hasError && (
-        <Text accessibilityRole="alert" style={styles.error}>
-          La connexion a échoué. Réessayez.
-        </Text>
+      {status === 'loading' && (
+        <ActivityIndicator
+          accessibilityLabel="Chargement"
+          color={colors.text}
+        />
+      )}
+      {status === 'disconnected' && <LoginButton />}
+      {status === 'unreachable' && (
+        <>
+          <Text accessibilityRole="alert" style={styles.error}>
+            Rolliste ne répond pas. Vérifiez votre connexion, puis réessayez.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={retry}
+            style={styles.button}
+          >
+            <Text style={styles.buttonText}>Réessayer</Text>
+          </Pressable>
+        </>
       )}
     </View>
   );
