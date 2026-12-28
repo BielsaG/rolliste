@@ -63,21 +63,27 @@ export function useLogin() {
     }
 
     // 2. Échanger le code temporaire contre les jetons
-    const { accessToken, refreshToken } = await exchangeCodeAsync(
-      {
-        clientId: CLIENT_ID,
-        redirectUri: REDIRECT_URI,
-        code,
-        extraParams: { code_verifier: request.codeVerifier },
-      },
-      discovery,
-    );
+    const { accessToken, refreshToken, issuedAt, expiresIn } =
+      await exchangeCodeAsync(
+        {
+          clientId: CLIENT_ID,
+          redirectUri: REDIRECT_URI,
+          code,
+          extraParams: { code_verifier: request.codeVerifier },
+        },
+        discovery,
+      );
     if (!refreshToken) {
       throw new Error('Jeton de rafraîchissement absent');
     }
 
     // 3. Ranger les jetons
-    await saveTokens({ accessToken, refreshToken });
+    const expiresAt = (issuedAt + (expiresIn ?? 0)) * 1000;
+    await saveTokens({
+      accessToken,
+      refreshToken,
+      expiresAt,
+    });
     return true;
   }
 

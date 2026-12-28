@@ -12,7 +12,11 @@ jest.mock('expo-secure-store', () => ({
   },
 }));
 
-const tokens = { accessToken: 'jeton-acces', refreshToken: 'jeton-refresh' };
+const tokens = {
+  accessToken: 'jeton-acces',
+  refreshToken: 'jeton-refresh',
+  expiresAt: 1_300_000,
+};
 
 describe('token-storage', () => {
   beforeEach(() => {
@@ -26,6 +30,15 @@ describe('token-storage', () => {
   });
 
   it("renvoie null quand aucun jeton n'est enregistré", async () => {
+    expect(await readTokens()).toBeNull();
+  });
+
+  it("renvoie null quand les jetons enregistrés n'ont pas de date d'expiration", async () => {
+    mockStore.set(
+      'auth-tokens',
+      JSON.stringify({ accessToken: 'ancien', refreshToken: 'ancien' }),
+    );
+
     expect(await readTokens()).toBeNull();
   });
 

@@ -6,6 +6,7 @@ const STORAGE_KEY = 'auth-tokens';
 const tokensSchema = z.object({
   accessToken: z.string(),
   refreshToken: z.string(),
+  expiresAt: z.number().int().nonnegative(),
 });
 
 export type Tokens = z.infer<typeof tokensSchema>;
@@ -20,7 +21,11 @@ export async function readTokens(): Promise<Tokens | null> {
   if (!value) {
     return null;
   }
-  return tokensSchema.parse(JSON.parse(value));
+  try {
+    return tokensSchema.parse(JSON.parse(value));
+  } catch {
+    return null;
+  }
 }
 
 export async function deleteTokens(): Promise<void> {

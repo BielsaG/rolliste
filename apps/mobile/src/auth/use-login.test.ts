@@ -36,9 +36,13 @@ describe('useLogin', () => {
   });
 
   it('échange le code avec le secret PKCE, puis range les jetons', async () => {
-    const tokens = { accessToken: 'acces', refreshToken: 'refresh' };
     mockBrowserResult({ type: 'success', params: { code: 'code-temporaire' } });
-    mockKeycloakTokens(tokens);
+    mockKeycloakTokens({
+      accessToken: 'acces',
+      refreshToken: 'refresh',
+      issuedAt: 1_000,
+      expiresIn: 300,
+    });
     const { result } = await renderHook(() => useLogin());
 
     expect(await result.current.login()).toBe(true);
@@ -50,7 +54,11 @@ describe('useLogin', () => {
       }),
       expect.anything(),
     );
-    expect(saveTokens).toHaveBeenCalledWith(tokens);
+    expect(saveTokens).toHaveBeenCalledWith({
+      accessToken: 'acces',
+      refreshToken: 'refresh',
+      expiresAt: 1_300_000,
+    });
   });
 
   it('ne range rien quand le joueur ferme la page de connexion', async () => {
