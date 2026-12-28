@@ -15,7 +15,7 @@ export async function saveTokens(tokens: Tokens): Promise<void> {
   await SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(tokens));
 }
 
-/** Renvoie null si aucun jeton n'est enregistré. */
+/** Renvoie null si aucun jeton n'est enregistré ou si leur format n'est plus valide. */
 export async function readTokens(): Promise<Tokens | null> {
   const value = await SecureStore.getItemAsync(STORAGE_KEY);
   if (!value) {
