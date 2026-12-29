@@ -164,7 +164,7 @@ jobs:
       matrix:
         app: [web, mobile]
     env:
-      # Adresses factices : les pages auditées n'appellent ni l'API ni Keycloak.
+      # Adresses factices : l'API et Keycloak sont injoignables pendant l'audit.
       VITE_API_URL: https://api.rolliste.test
       EXPO_PUBLIC_API_URL: https://api.rolliste.test
       EXPO_PUBLIC_KEYCLOAK_ISSUER_URL: https://auth.rolliste.test/realms/rolliste
