@@ -8,8 +8,8 @@ import { maybeCompleteAuthSession } from 'expo-web-browser';
 import { Platform } from 'react-native';
 import { env } from '@/config/env';
 import { useColors } from '@/theme/use-colors';
-import { CLIENT_ID, toTokens } from './keycloak';
-import { saveTokens } from './token-storage';
+import { CLIENT_ID, toTokens } from '../keycloak';
+import { saveTokens } from '../token-storage/token-storage';
 
 // Keycloak refuse « rolliste:// » : il faut la forme « rolliste:/// ».
 const REDIRECT_URI = makeRedirectUri({ native: 'rolliste:///' });

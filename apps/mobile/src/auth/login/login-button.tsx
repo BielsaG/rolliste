@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
-import { createHomeStyles } from '@/styles/home.styles';
+import { createBaseStyles } from '@/theme/base.styles';
 import { useColors } from '@/theme/use-colors';
+import { loginButtonStyles } from './login-button.styles';
 import { useLogin } from './use-login';
 
 /** Bouton « Se connecter », avec son message d'erreur. */
 export function LoginButton() {
-  const styles = createHomeStyles(useColors());
+  const baseStyles = createBaseStyles(useColors());
   const router = useRouter();
   const { login, isReady } = useLogin();
   const [hasError, setHasError] = useState(false);
@@ -30,12 +31,12 @@ export function LoginButton() {
         accessibilityRole="button"
         disabled={!isReady}
         onPress={handleLogin}
-        style={[styles.button, !isReady && styles.buttonDisabled]}
+        style={[baseStyles.button, !isReady && loginButtonStyles.disabled]}
       >
-        <Text style={styles.buttonText}>Se connecter</Text>
+        <Text style={baseStyles.buttonText}>Se connecter</Text>
       </Pressable>
       {hasError && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <Text accessibilityRole="alert" style={baseStyles.error}>
           La connexion a échoué. Réessayez.
         </Text>
       )}

@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react-native';
 import { exchangeCodeAsync, useAuthRequest } from 'expo-auth-session';
-import { saveTokens } from './token-storage';
+import { saveTokens } from '../token-storage/token-storage';
 import { useLogin } from './use-login';
 
 jest.mock('expo-auth-session', () => ({
@@ -11,7 +11,7 @@ jest.mock('expo-auth-session', () => ({
   useAuthRequest: jest.fn(),
   exchangeCodeAsync: jest.fn(),
 }));
-jest.mock('./token-storage', () => ({ saveTokens: jest.fn() }));
+jest.mock('../token-storage/token-storage', () => ({ saveTokens: jest.fn() }));
 
 /** Simule ce que le navigateur renvoie à l'application. */
 function mockBrowserResult(result: object) {

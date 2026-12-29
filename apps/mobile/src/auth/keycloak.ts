@@ -1,5 +1,5 @@
 import type { TokenResponse } from 'expo-auth-session';
-import type { Tokens } from './token-storage';
+import type { Tokens } from './token-storage/token-storage';
 
 export const CLIENT_ID = 'rolliste-mobile';
 

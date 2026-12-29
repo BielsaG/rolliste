@@ -1,7 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
-import HomeScreen from '@/app/index';
-import { useLogin } from '@/auth/use-login';
-import { type SessionStatus, useSession } from '@/auth/use-session';
+import { useLogin } from '@/auth/login/use-login';
+import { type SessionStatus, useSession } from '@/auth/session/use-session';
+import { HomeScreen } from './home-screen';
 
 const mockReplace = jest.fn();
 const mockRedirect = jest.fn();
@@ -14,8 +14,8 @@ jest.mock('expo-router', () => ({
     return null;
   },
 }));
-jest.mock('@/auth/use-login', () => ({ useLogin: jest.fn() }));
-jest.mock('@/auth/use-session', () => ({ useSession: jest.fn() }));
+jest.mock('@/auth/login/use-login', () => ({ useLogin: jest.fn() }));
+jest.mock('@/auth/session/use-session', () => ({ useSession: jest.fn() }));
 
 function mockSession(status: SessionStatus) {
   jest.mocked(useSession).mockReturnValue({ status, retry: mockRetry });
