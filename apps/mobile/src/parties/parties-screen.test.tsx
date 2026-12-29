@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
-import PartiesScreen from '@/app/parties';
+import { PartiesScreen } from './parties-screen';
 
 describe('PartiesScreen', () => {
   it('affiche le titre « Mes parties »', async () => {

@@ -4,14 +4,18 @@ import {
   TokenError,
 } from 'expo-auth-session';
 import { getAccessToken } from './session';
-import { deleteTokens, readTokens, saveTokens } from './token-storage';
+import {
+  deleteTokens,
+  readTokens,
+  saveTokens,
+} from '../token-storage/token-storage';
 
 jest.mock('expo-auth-session', () => ({
   ...jest.requireActual('expo-auth-session'),
   fetchDiscoveryAsync: jest.fn(),
   refreshAsync: jest.fn(),
 }));
-jest.mock('./token-storage', () => ({
+jest.mock('../token-storage/token-storage', () => ({
   readTokens: jest.fn(),
   saveTokens: jest.fn(),
   deleteTokens: jest.fn(),

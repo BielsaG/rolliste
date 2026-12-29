@@ -4,8 +4,12 @@ import {
   TokenError,
 } from 'expo-auth-session';
 import { env } from '@/config/env';
-import { CLIENT_ID, toTokens } from './keycloak';
-import { deleteTokens, readTokens, saveTokens } from './token-storage';
+import { CLIENT_ID, toTokens } from '../keycloak';
+import {
+  deleteTokens,
+  readTokens,
+  saveTokens,
+} from '../token-storage/token-storage';
 
 // Marge : renouvelle un peu avant l'expiration, le temps que la requête arrive.
 const EXPIRY_MARGIN_MS = 30_000;
