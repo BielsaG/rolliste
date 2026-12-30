@@ -1,6 +1,7 @@
 import {
   exchangeCodeAsync,
   makeRedirectUri,
+  Prompt,
   useAuthRequest,
   useAutoDiscovery,
 } from 'expo-auth-session';
@@ -32,7 +33,13 @@ export function useLogin() {
   const colors = useColors();
   const discovery = useAutoDiscovery(env.EXPO_PUBLIC_KEYCLOAK_ISSUER_URL);
   const [request, , promptAsync] = useAuthRequest(
-    { clientId: CLIENT_ID, redirectUri: REDIRECT_URI, scopes: SCOPES },
+    {
+      clientId: CLIENT_ID,
+      redirectUri: REDIRECT_URI,
+      scopes: SCOPES,
+      // Après une déconnexion, le navigateur peut garder sa session Keycloak.
+      prompt: Prompt.Login,
+    },
     discovery,
   );
 
