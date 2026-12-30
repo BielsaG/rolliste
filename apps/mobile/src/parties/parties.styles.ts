@@ -8,6 +8,7 @@ export function createPartiesStyles(colors: Colors) {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
+      gap: spacing.medium,
       padding: spacing.medium,
       backgroundColor: colors.background,
     },

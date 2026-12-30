@@ -5,6 +5,7 @@ import { useLogin } from './use-login';
 
 jest.mock('expo-auth-session', () => ({
   makeRedirectUri: () => 'rolliste://',
+  Prompt: { Login: 'login' },
   useAutoDiscovery: () => ({
     tokenEndpoint: 'https://auth.rolliste.test/token',
   }),
@@ -59,6 +60,16 @@ describe('useLogin', () => {
       refreshToken: 'refresh',
       expiresAt: 1_300_000,
     });
+  });
+
+  it('demande toujours le mot de passe', async () => {
+    mockBrowserResult({ type: 'cancel' });
+    await renderHook(() => useLogin());
+
+    expect(useAuthRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ prompt: 'login' }),
+      expect.anything(),
+    );
   });
 
   it('ne range rien quand le joueur ferme la page de connexion', async () => {
