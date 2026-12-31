@@ -55,6 +55,14 @@
           {
             "context": "SonarCloud Code Analysis",
             "integration_id": 12526
+          },
+          {
+            "context": "Lighthouse (web)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Lighthouse (mobile)",
+            "integration_id": 15368
           }
         ]
       }

@@ -42,10 +42,14 @@ Les services nécessaires au développement (PostgreSQL 18 et Keycloak) tournent
 
 **Prérequis** : Docker avec Docker Compose v2.
 
+La configuration est rangée dans [`docker/compose.yaml`](docker/compose.yaml). La variable
+`COMPOSE_FILE` du `.env` permet de lancer `docker compose` depuis la racine du dépôt.
+
 ```bash
 cp .env.example .env   # une seule fois ; valeurs factices réservées au développement
 npm run env:up         # démarre les services et attend qu'ils soient prêts
 npm run env:down       # arrête les services (les données sont conservées)
+npm run env:realm      # applique realm-rolliste.json au Keycloak local (les comptes sont conservés)
 ```
 
 | Service    | Adresse                 | Accès                                               |
@@ -62,18 +66,8 @@ npm run env:down       # arrête les services (les données sont conservées)
 ### Keycloak : realm `rolliste`
 
 Le realm est décrit dans [`docker/keycloak/realm-rolliste.json`](docker/keycloak/realm-rolliste.json)
-et importé au **premier** démarrage. Il ne contient aucun secret : le secret du client web et le mot
-de passe du compte de test viennent du `.env`.
-
-| Élément           | Réglage                                                                                   |
-| ----------------- | ----------------------------------------------------------------------------------------- |
-| Inscription       | e-mail (identifiant de connexion), pseudo (non unique), mot de passe                      |
-| Mot de passe      | 12 caractères minimum, majuscule, minuscule, chiffre et caractère spécial (CNIL, 80 bits) |
-| Force brute       | blocage temporaire après 5 échecs, jusqu'à 15 minutes                                     |
-| `rolliste-mobile` | client public, code + PKCE (application joueur)                                           |
-| `rolliste-web`    | client confidentiel, code + PKCE + secret (BFF de l'API pour le site MJ)                  |
-| `rolliste-api`    | destinataire (audience) des jetons                                                        |
-| Compte de test    | `joueur.test@rolliste.local` (mot de passe dans `.env`)                                   |
+et importé au **premier** démarrage. Compte de test : `joueur.test@rolliste.local` (mot de passe
+dans `.env`).
 
 Après une modification du fichier, le realm doit être réimporté : supprimer le realm `rolliste`
 dans la console d'administration, puis `docker compose restart keycloak`.
@@ -92,24 +86,30 @@ API NestJS, point de composition du monolithe modulaire.
 
 ```bash
 npm run env:up      # la base doit tourner
+npm run db:migrate  # met la base à jour (à relancer après chaque nouvelle migration)
 npx nx serve api    # compile, démarre et relance l'API à chaque modification
 ```
 
-| Route         | Rôle                                                                       |
-| ------------- | -------------------------------------------------------------------------- |
-| `GET /health` | état de l'API et de PostgreSQL : 200 si tout répond, 503 sinon             |
-| `/docs`       | documentation OpenAPI interactive (JSON sur `/docs-json`), hors production |
+| Route                | Rôle                                                                              |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `GET /api/v1/health` | état de l'API et de PostgreSQL : 200 si tout répond, 503 sinon                    |
+| `GET /api/v1/me`     | pseudo et tag du joueur connecté (jeton obligatoire)                              |
+| `/api/v1/docs`       | documentation OpenAPI interactive (JSON sur `/api/v1/docs-json`), hors production |
 
 - **Configuration** : variables d'environnement, validées au démarrage (schéma Zod dans
   [`apps/api/src/config/env.ts`](apps/api/src/config/env.ts)). Une variable absente ou invalide
   arrête l'API avec un message qui la nomme. En local, Nx charge le `.env` de la racine.
 
-  | Variable       | Obligatoire | Défaut        |
-  | -------------- | ----------- | ------------- |
-  | `DATABASE_URL` | oui         | —             |
-  | `API_PORT`     | non         | `3000`        |
-  | `NODE_ENV`     | non         | `development` |
+  | Variable              | Obligatoire | Défaut        |
+  | --------------------- | ----------- | ------------- |
+  | `DATABASE_URL`        | oui         | —             |
+  | `KEYCLOAK_ISSUER_URL` | oui         | —             |
+  | `API_PORT`            | non         | `3000`        |
+  | `NODE_ENV`            | non         | `development` |
 
+- **Authentification** : toutes les routes exigent un jeton Keycloak (`Authorization: Bearer …`),
+  sauf `/api/v1/health` et `/api/v1/docs` ; sinon l'API répond 401.
+- **Modules métier** : dans `libs/backend/` ; `identity` porte la route `/api/v1/me`.
 - **Tests** : `npx nx test api`. Les tests d'intégration démarrent un PostgreSQL jetable avec
   [Testcontainers](https://node.testcontainers.org/) : Docker doit tourner.
 
@@ -118,17 +118,39 @@ npx nx serve api    # compile, démarre et relance l'API à chaque modification
 Application Expo (React Native) avec Expo Router : Android, et version web de secours.
 
 ```bash
-cp apps/mobile/.env.example apps/mobile/.env   # une seule fois, puis y mettre l'adresse IP du PC
-cd apps/mobile && npx expo start                # QR code pour Expo Go ; touche « w » : navigateur
+cp apps/mobile/.env.example apps/mobile/.env   # une seule fois
+cd apps/mobile && npx expo start                # touche « w » : navigateur
 npx nx test mobile                              # tests Jest (jest-expo)
 ```
 
-- Expo se lance **directement** (pas par Nx) : c'est ce qui lui permet d'afficher le QR code et de
-  réagir au clavier. Il lit son propre `apps/mobile/.env`.
-- **Téléphone** : installer [Expo Go](https://expo.dev/go) ; le téléphone et le PC doivent être sur le
-  même réseau Wi-Fi.
-- **Adresse de l'API** : `EXPO_PUBLIC_API_URL`, validée au démarrage. Sur téléphone, `localhost`
-  désigne le téléphone : mettre l'adresse IP du PC (`http://192.168.x.x:3000`).
+- Expo se lance **directement** (pas par Nx), pour réagir au clavier. Il lit son propre
+  `apps/mobile/.env`.
+- **Adresses de l'API et de Keycloak** : `EXPO_PUBLIC_API_URL` et `EXPO_PUBLIC_KEYCLOAK_ISSUER_URL`,
+  validées au démarrage.
+
+### Sur un téléphone Android
+
+L'application s'essaie avec un **APK de développement** au nom de Rolliste.
+
+1. **Fabriquer l'APK** dans le cloud d'Expo (compte gratuit), puis l'installer depuis le lien obtenu.
+   À refaire seulement quand une bibliothèque native est ajoutée :
+
+   ```bash
+   cd apps/mobile
+   npx eas-cli login
+   npx eas-cli build --platform android --profile development
+   ```
+
+2. **Relier le téléphone** en USB, avec le débogage USB activé et `adb` installé sur le PC
+   (`sudo apt install adb`). À chaque branchement, donner au téléphone accès aux services du PC :
+
+   ```bash
+   adb reverse tcp:8081 tcp:8081   # Expo
+   adb reverse tcp:8080 tcp:8080   # Keycloak
+   adb reverse tcp:3000 tcp:3000   # API
+   ```
+
+3. Lancer `npx expo start` et ouvrir Rolliste sur le téléphone.
 
 ## Site MJ (`apps/web`)
 
@@ -155,63 +177,15 @@ npx nx test web                          # tests Vitest
 
 ## Intégration continue
 
-Chaque PR et chaque push vers `main` ou une branche de sprint (`feat/SP-*`) déclenche le workflow
-[`ci.yml`](.github/workflows/ci.yml). Seuls les projets touchés sont vérifiés (`nx affected`).
-
-| Étape              | Contenu                                                    |
-| ------------------ | ---------------------------------------------------------- |
-| Secrets            | recherche de secrets dans l'historique (gitleaks)          |
-| Qualité            | formatage, lint, typage (en parallèle des secrets)         |
-| Build              | construction des projets touchés                           |
-| Tests (couverture) | tests des projets touchés, rapports lcov conservés 7 jours |
-| Analyse SonarQube  | qualité du code et barrière de qualité _Sonar way_         |
-
-Une étape en échec arrête la suite.
-
-La barrière de qualité _Sonar way_ s'applique au **nouveau code** : couverture des tests ≥ 80 %,
-notes A en fiabilité, sécurité et maintenabilité, points sensibles de sécurité tous relus. Son
-résultat s'affiche dans chaque PR.
-
-## Versions
-
-Les versions suivent [SemVer](https://semver.org/lang/fr/) et sont calculées par
-[release-please](https://github.com/googleapis/release-please) à partir des titres de PR
-(Conventional Commits) arrivés sur `main` :
-
-- `feat` → version mineure, `fix` → correctif ; avant 1.0.0, un changement cassant (`!`) ne monte
-  que la mineure ; première version : 0.1.0 ;
-- release-please ouvre une PR de version (`CHANGELOG.md`, `package.json`) ; la fusionner crée
-  l'étiquette et la release GitHub ;
-- rubriques du CHANGELOG : Fonctionnalités, Corrections, Performances, Annulations, Maintenance.
-
-Le titre de chaque PR est vérifié par la CI ([`pr-title.yml`](.github/workflows/pr-title.yml)) :
-`type(RL-XXX): description` (ou `type(SP-XX): …` pour la fin de sprint).
+Chaque PR et chaque push vers `main` ou une branche de sprint (`feat/SP-*`) déclenche
+[`ci.yml`](.github/workflows/ci.yml) : secrets, qualité, build, tests, SonarQube et Lighthouse. Les
+résultats s'affichent dans la PR ; une étape en échec bloque la fusion.
 
 ## Contribuer
 
-- Tickets : issues `RL-XXX` suivies dans le tableau du projet GitHub.
-- Branches : `feat/SP-XX` pour le sprint, `feat/RL-XXX`, `fix/RL-XXX` ou `chore/RL-XXX` pour un
-  ticket. Les PR visent la branche du sprint en cours, jamais `main`.
-- Commits : `type(RL-XXX): description en français` (Conventional Commits), par exemple
-  `feat(RL-007): ajoute la connexion joueur`.
-- Issues : trois modèles (Fonctionnalité, Tâche technique, Anomalie) ; pas d'issue vierge.
-- PR : le modèle rappelle `Closes #XXX` et la définition de terminé. À la fusion dans la branche du
-  sprint, le ticket du titre (`type(RL-XXX): …`) et ceux cités par `Closes #XXX` sont fermés
-  automatiquement ([`close-issues.yml`](.github/workflows/close-issues.yml)).
-
-### Règles du dépôt
-
-Deux règles de protection (rulesets GitHub), exportées dans [`.github/rulesets/`](.github/rulesets/) :
-
-| Règle                               | `main`                           | `feat/SP-*`                      |
-| ----------------------------------- | -------------------------------- | -------------------------------- |
-| PR obligatoire (pas de push direct) | oui                              | oui                              |
-| Push forcé                          | interdit                         | interdit                         |
-| Suppression de la branche           | interdite                        | permise (fin de sprint)          |
-| Méthode de fusion                   | commit de fusion                 | squash                           |
-| Contrôles obligatoires              | CI (5 jobs) + barrière SonarQube | CI (5 jobs) + barrière SonarQube |
-
-Un fichier exporté peut être réimporté dans _Settings → Rules → Rulesets → Import a ruleset_.
+Tickets `RL-XXX` sur le [kanban du projet](https://github.com/users/BielsaG/projects/4). Branches,
+commits, PR, versions et règles de protection : voir la
+[méthode de travail](https://github.com/BielsaG/jdr-app/blob/main/docs/agile/methode.md) (§6).
 
 ## Données de jeu
 

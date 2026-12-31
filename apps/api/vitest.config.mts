@@ -22,7 +22,7 @@ export default defineConfig({
       reporter: ['text', ['lcov', { projectRoot: '../..' }]],
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/main.ts'],
+      exclude: ['src/main.ts', 'src/migrate.ts'],
     },
   },
 });

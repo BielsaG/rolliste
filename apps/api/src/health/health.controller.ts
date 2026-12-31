@@ -1,3 +1,4 @@
+import { Public } from '@nestjs/authentication';
 import { Controller, Get } from '@nestjs/common';
 import {
   ApiExtraModels,
@@ -20,6 +21,7 @@ const DATABASE_DOWN = {
   responseTime: 3,
 };
 
+@Public()
 @ApiTags('Santé')
 @ApiExtraModels(HealthIndicatorDto)
 @Controller('health')
