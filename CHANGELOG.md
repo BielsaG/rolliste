@@ -17,6 +17,7 @@
 ### Corrections
 
 * **RL-048:** fermer le ticket à partir du titre de la PR seulement ([#50](https://github.com/BielsaG/rolliste/issues/50)) ([e17abdd](https://github.com/BielsaG/rolliste/commit/e17abdd609f226113a01ddc26a2223588aab9722))
+* **RL-055:** permettre de réessayer la connexion sans réseau ([#63](https://github.com/BielsaG/rolliste/issues/63)) ([e2db3a5](https://github.com/BielsaG/rolliste/commit/e2db3a5deeaba65795707bdd29727f885ff8849f))
 * **RL-058:** auditer l'accueil avec Lighthouse ([#59](https://github.com/BielsaG/rolliste/issues/59)) ([ccea013](https://github.com/BielsaG/rolliste/commit/ccea013b2330b189ae5531db10cdd9b54b4d5dff))
 
 
@@ -26,9 +27,7 @@
 * **RL-038:** range le fichier Docker Compose dans docker/ ([#40](https://github.com/BielsaG/rolliste/issues/40)) ([5e5f345](https://github.com/BielsaG/rolliste/commit/5e5f345098d15d02ecd6a510ba7fc7343667bff3))
 * **RL-039:** formater le code avec Prettier dans VS Code ([#52](https://github.com/BielsaG/rolliste/issues/52)) ([3271e3f](https://github.com/BielsaG/rolliste/commit/3271e3f6c375e802b408378dc84623e8e3c93974))
 * **RL-049:** retirer les références d'ADR des commentaires du code ([#51](https://github.com/BielsaG/rolliste/issues/51)) ([c9bf179](https://github.com/BielsaG/rolliste/commit/c9bf1796b578d0de52a8a3410c7011328864f816))
-* **RL-054:** ranger le mobile par fonctionnalité ([c4fa9a6](https://github.com/BielsaG/rolliste/commit/c4fa9a604dff8d5219fea419961643b386e990d9))
-* **RL-054:** réorganisation code mobile ([#57](https://github.com/BielsaG/rolliste/issues/57)) ([c4fa9a6](https://github.com/BielsaG/rolliste/commit/c4fa9a604dff8d5219fea419961643b386e990d9))
-* **SP-02:** fusion sprint 2 dans main ([ac02a09](https://github.com/BielsaG/rolliste/commit/ac02a09d3ba689766cfefde0e277938b0259d431))
+* **RL-054:** ranger le mobile par fonctionnalité ([#57](https://github.com/BielsaG/rolliste/issues/57)) ([c4fa9a6](https://github.com/BielsaG/rolliste/commit/c4fa9a604dff8d5219fea419961643b386e990d9))
 
 ## 0.1.0 (2026-12-19)
 
