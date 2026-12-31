@@ -1,3 +1,4 @@
+import type { DiscoveryDocument } from 'expo-auth-session';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
@@ -9,6 +10,7 @@ import { type LoginMode, useLogin } from './use-login';
 interface AuthButtonProps {
   label: string;
   mode: LoginMode;
+  discovery: DiscoveryDocument;
 }
 
 const ERROR_MESSAGES: Record<LoginMode, string> = {
@@ -17,10 +19,10 @@ const ERROR_MESSAGES: Record<LoginMode, string> = {
 };
 
 /** Bouton de connexion ou d'inscription, avec son message d'erreur. */
-export function AuthButton({ label, mode }: AuthButtonProps) {
+export function AuthButton({ label, mode, discovery }: AuthButtonProps) {
   const baseStyles = createBaseStyles(useColors());
   const router = useRouter();
-  const { login, isReady } = useLogin(mode);
+  const { login, isReady } = useLogin(mode, discovery);
   const [hasError, setHasError] = useState(false);
 
   async function handleLogin() {

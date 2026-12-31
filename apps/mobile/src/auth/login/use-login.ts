@@ -1,12 +1,11 @@
 import {
+  type DiscoveryDocument,
   exchangeCodeAsync,
   makeRedirectUri,
   useAuthRequest,
-  useAutoDiscovery,
 } from 'expo-auth-session';
 import { maybeCompleteAuthSession } from 'expo-web-browser';
 import { Platform } from 'react-native';
-import { env } from '@/config/env';
 import { useColors } from '@/theme/use-colors';
 import { CLIENT_ID, toTokens } from '../keycloak';
 import { saveTokens } from '../token-storage/token-storage';
@@ -34,9 +33,8 @@ const BROWSER_OPTIONS = {
 maybeCompleteAuthSession();
 
 /** Connexion ou inscription du joueur par Keycloak (code + PKCE). */
-export function useLogin(mode: LoginMode) {
+export function useLogin(mode: LoginMode, discovery: DiscoveryDocument) {
   const colors = useColors();
-  const discovery = useAutoDiscovery(env.EXPO_PUBLIC_KEYCLOAK_ISSUER_URL);
   const [request, , promptAsync] = useAuthRequest(
     {
       clientId: CLIENT_ID,
@@ -52,7 +50,7 @@ export function useLogin(mode: LoginMode) {
    * @throws Error si Keycloak refuse la connexion ou ne répond pas.
    */
   async function login(): Promise<boolean> {
-    if (!request?.codeVerifier || !discovery) {
+    if (!request?.codeVerifier) {
       throw new Error('Connexion indisponible');
     }
 

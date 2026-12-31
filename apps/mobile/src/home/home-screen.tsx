@@ -11,9 +11,9 @@ export function HomeScreen() {
   const colors = useColors();
   const baseStyles = createBaseStyles(colors);
   const styles = createHomeStyles(colors);
-  const { status, retry } = useSession();
+  const { session, retry } = useSession();
 
-  if (status === 'connected') {
+  if (session.status === 'connected') {
     return <Redirect href="/parties" />;
   }
 
@@ -22,19 +22,27 @@ export function HomeScreen() {
       <Text accessibilityRole="header" style={baseStyles.title}>
         Rolliste
       </Text>
-      {status === 'loading' && (
+      {session.status === 'loading' && (
         <ActivityIndicator
           accessibilityLabel="Chargement"
           color={colors.text}
         />
       )}
-      {status === 'disconnected' && (
+      {session.status === 'disconnected' && (
         <>
-          <AuthButton label="Se connecter" mode="login" />
-          <AuthButton label="Créer un compte" mode="register" />
+          <AuthButton
+            label="Se connecter"
+            mode="login"
+            discovery={session.discovery}
+          />
+          <AuthButton
+            label="Créer un compte"
+            mode="register"
+            discovery={session.discovery}
+          />
         </>
       )}
-      {status === 'unreachable' && (
+      {session.status === 'unreachable' && (
         <>
           <Text accessibilityRole="alert" style={baseStyles.error}>
             Rolliste ne répond pas. Vérifiez votre connexion, puis réessayez.
