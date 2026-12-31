@@ -1,6 +1,6 @@
 import { Redirect } from 'expo-router';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { LoginButton } from '@/auth/login/login-button';
+import { AuthButton } from '@/auth/login/auth-button';
 import { useSession } from '@/auth/session/use-session';
 import { createBaseStyles } from '@/theme/base.styles';
 import { useColors } from '@/theme/use-colors';
@@ -28,7 +28,12 @@ export function HomeScreen() {
           color={colors.text}
         />
       )}
-      {status === 'disconnected' && <LoginButton />}
+      {status === 'disconnected' && (
+        <>
+          <AuthButton label="Se connecter" mode="login" />
+          <AuthButton label="Créer un compte" mode="register" />
+        </>
+      )}
       {status === 'unreachable' && (
         <>
           <Text accessibilityRole="alert" style={baseStyles.error}>

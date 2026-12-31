@@ -35,6 +35,8 @@
       "invalidPasswordMessage": "E-mail ou mot de passe incorrect",
       "accountTemporarilyDisabledMessage": "E-mail ou mot de passe incorrect",
       "accountPermanentlyDisabledMessage": "E-mail ou mot de passe incorrect",
+      "emailExistsMessage": "Inscription impossible avec ces informations. Si vous avez déjà un compte, connectez-vous.",
+      "usernameExistsMessage": "Inscription impossible avec ces informations. Si vous avez déjà un compte, connectez-vous.",
       "invalidPasswordMinLengthMessage": "Le mot de passe doit contenir au moins {0} caractères",
       "invalidPasswordMinUpperCaseCharsMessage": "Le mot de passe doit contenir au moins {0} majuscule",
       "invalidPasswordMinLowerCaseCharsMessage": "Le mot de passe doit contenir au moins {0} minuscule",

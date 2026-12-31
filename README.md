@@ -49,6 +49,7 @@ La configuration est rangée dans [`docker/compose.yaml`](docker/compose.yaml). 
 cp .env.example .env   # une seule fois ; valeurs factices réservées au développement
 npm run env:up         # démarre les services et attend qu'ils soient prêts
 npm run env:down       # arrête les services (les données sont conservées)
+npm run env:realm      # applique realm-rolliste.json au Keycloak local (les comptes sont conservés)
 ```
 
 | Service    | Adresse                 | Accès                                               |

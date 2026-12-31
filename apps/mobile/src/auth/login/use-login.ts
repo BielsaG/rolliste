@@ -1,7 +1,6 @@
 import {
   exchangeCodeAsync,
   makeRedirectUri,
-  Prompt,
   useAuthRequest,
   useAutoDiscovery,
 } from 'expo-auth-session';
@@ -18,6 +17,12 @@ const REDIRECT_URI = makeRedirectUri({ native: 'rolliste:///' });
 const SCOPES =
   Platform.OS === 'web' ? ['openid'] : ['openid', 'offline_access'];
 
+// login : redemande le mot de passe, même si le navigateur a gardé sa session.
+// create : ouvre le formulaire d'inscription (absent du type Prompt d'Expo).
+const PROMPTS = { login: 'login', register: 'create' } as const;
+
+export type LoginMode = keyof typeof PROMPTS;
+
 // Android : garde la page de Keycloak dans la fenêtre de Rolliste.
 const BROWSER_OPTIONS = {
   createTask: false,
@@ -28,8 +33,8 @@ const BROWSER_OPTIONS = {
 // Version web : referme la fenêtre de connexion au retour de Keycloak.
 maybeCompleteAuthSession();
 
-/** Connexion du joueur par Keycloak (code + PKCE). */
-export function useLogin() {
+/** Connexion ou inscription du joueur par Keycloak (code + PKCE). */
+export function useLogin(mode: LoginMode) {
   const colors = useColors();
   const discovery = useAutoDiscovery(env.EXPO_PUBLIC_KEYCLOAK_ISSUER_URL);
   const [request, , promptAsync] = useAuthRequest(
@@ -37,8 +42,7 @@ export function useLogin() {
       clientId: CLIENT_ID,
       redirectUri: REDIRECT_URI,
       scopes: SCOPES,
-      // Après une déconnexion, le navigateur peut garder sa session Keycloak.
-      prompt: Prompt.Login,
+      extraParams: { prompt: PROMPTS[mode] },
     },
     discovery,
   );
