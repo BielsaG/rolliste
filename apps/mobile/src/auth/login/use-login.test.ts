@@ -5,7 +5,6 @@ import { useLogin } from './use-login';
 
 jest.mock('expo-auth-session', () => ({
   makeRedirectUri: () => 'rolliste://',
-  Prompt: { Login: 'login' },
   useAutoDiscovery: () => ({
     tokenEndpoint: 'https://auth.rolliste.test/token',
   }),
@@ -44,7 +43,7 @@ describe('useLogin', () => {
       issuedAt: 1_000,
       expiresIn: 300,
     });
-    const { result } = await renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin('login'));
 
     expect(await result.current.login()).toBe(true);
 
@@ -64,17 +63,27 @@ describe('useLogin', () => {
 
   it('demande toujours le mot de passe', async () => {
     mockBrowserResult({ type: 'cancel' });
-    await renderHook(() => useLogin());
+    await renderHook(() => useLogin('login'));
 
     expect(useAuthRequest).toHaveBeenCalledWith(
-      expect.objectContaining({ prompt: 'login' }),
+      expect.objectContaining({ extraParams: { prompt: 'login' } }),
+      expect.anything(),
+    );
+  });
+
+  it("ouvre le formulaire d'inscription", async () => {
+    mockBrowserResult({ type: 'cancel' });
+    await renderHook(() => useLogin('register'));
+
+    expect(useAuthRequest).toHaveBeenCalledWith(
+      expect.objectContaining({ extraParams: { prompt: 'create' } }),
       expect.anything(),
     );
   });
 
   it('ne range rien quand le joueur ferme la page de connexion', async () => {
     mockBrowserResult({ type: 'cancel' });
-    const { result } = await renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin('login'));
 
     expect(await result.current.login()).toBe(false);
 
@@ -83,7 +92,7 @@ describe('useLogin', () => {
 
   it('signale une connexion refusée par Keycloak', async () => {
     mockBrowserResult({ type: 'error' });
-    const { result } = await renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin('login'));
 
     await expect(result.current.login()).rejects.toThrow('Connexion refusée');
   });
@@ -91,7 +100,7 @@ describe('useLogin', () => {
   it('signale un jeton de rafraîchissement absent', async () => {
     mockBrowserResult({ type: 'success', params: { code: 'code-temporaire' } });
     mockKeycloakTokens({ accessToken: 'acces' });
-    const { result } = await renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin('login'));
 
     await expect(result.current.login()).rejects.toThrow(
       'Jeton de rafraîchissement absent',

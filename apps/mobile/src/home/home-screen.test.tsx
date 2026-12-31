@@ -1,5 +1,5 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { useLogin } from '@/auth/login/use-login';
+import { type LoginMode, useLogin } from '@/auth/login/use-login';
 import { type SessionStatus, useSession } from '@/auth/session/use-session';
 import { HomeScreen } from './home-screen';
 
@@ -25,9 +25,21 @@ function mockLogin(login: () => Promise<boolean>, isReady = true) {
   jest.mocked(useLogin).mockReturnValue({ login, isReady });
 }
 
-async function pressLogin() {
+/** Fait réussir un seul des deux parcours, pour vérifier lequel est lancé. */
+function mockSuccessOnlyFor(expectedMode: LoginMode) {
+  jest.mocked(useLogin).mockImplementation((mode) => ({
+    login: async () => mode === expectedMode,
+    isReady: true,
+  }));
+}
+
+async function pressButton(name: string) {
   await render(<HomeScreen />);
-  await userEvent.press(screen.getByRole('button', { name: 'Se connecter' }));
+  await userEvent.press(screen.getByRole('button', { name }));
+}
+
+async function pressLogin() {
+  await pressButton('Se connecter');
 }
 
 describe('HomeScreen', () => {
@@ -78,10 +90,28 @@ describe('HomeScreen', () => {
   });
 
   it('ouvre « Mes parties » après la connexion', async () => {
-    mockLogin(async () => true);
+    mockSuccessOnlyFor('login');
     await pressLogin();
 
     expect(mockReplace).toHaveBeenCalledWith('/parties');
+  });
+
+  it("ouvre « Mes parties » après l'inscription", async () => {
+    mockSuccessOnlyFor('register');
+    await pressButton('Créer un compte');
+
+    expect(mockReplace).toHaveBeenCalledWith('/parties');
+  });
+
+  it("affiche un message quand l'inscription échoue", async () => {
+    mockLogin(async () => {
+      throw new Error('Keycloak ne répond pas');
+    });
+    await pressButton('Créer un compte');
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "L'inscription a échoué. Réessayez.",
+    );
   });
 
   it("reste sur l'accueil sans message quand le joueur ferme la page de connexion", async () => {

@@ -3,14 +3,24 @@ import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { createBaseStyles } from '@/theme/base.styles';
 import { useColors } from '@/theme/use-colors';
-import { loginButtonStyles } from './login-button.styles';
-import { useLogin } from './use-login';
+import { authButtonStyles } from './auth-button.styles';
+import { type LoginMode, useLogin } from './use-login';
 
-/** Bouton « Se connecter », avec son message d'erreur. */
-export function LoginButton() {
+interface AuthButtonProps {
+  label: string;
+  mode: LoginMode;
+}
+
+const ERROR_MESSAGES: Record<LoginMode, string> = {
+  login: 'La connexion a échoué. Réessayez.',
+  register: "L'inscription a échoué. Réessayez.",
+};
+
+/** Bouton de connexion ou d'inscription, avec son message d'erreur. */
+export function AuthButton({ label, mode }: AuthButtonProps) {
   const baseStyles = createBaseStyles(useColors());
   const router = useRouter();
-  const { login, isReady } = useLogin();
+  const { login, isReady } = useLogin(mode);
   const [hasError, setHasError] = useState(false);
 
   async function handleLogin() {
@@ -31,13 +41,13 @@ export function LoginButton() {
         accessibilityRole="button"
         disabled={!isReady}
         onPress={handleLogin}
-        style={[baseStyles.button, !isReady && loginButtonStyles.disabled]}
+        style={[baseStyles.button, !isReady && authButtonStyles.disabled]}
       >
-        <Text style={baseStyles.buttonText}>Se connecter</Text>
+        <Text style={baseStyles.buttonText}>{label}</Text>
       </Pressable>
       {hasError && (
         <Text accessibilityRole="alert" style={baseStyles.error}>
-          La connexion a échoué. Réessayez.
+          {ERROR_MESSAGES[mode]}
         </Text>
       )}
     </>
