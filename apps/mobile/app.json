@@ -19,6 +19,8 @@
     },
     "web": {
       "output": "single",
+      "lang": "fr",
+      "description": "Rolliste, l'application compagnon de vos parties de jeu de rôle sur table.",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [

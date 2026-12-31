@@ -164,10 +164,10 @@ jobs:
       matrix:
         app: [web, mobile]
     env:
-      # Adresses factices : l'API et Keycloak sont injoignables pendant l'audit.
+      # Adresse factice : l'API est injoignable pendant l'audit. Keycloak est simulé.
       VITE_API_URL: https://api.rolliste.test
       EXPO_PUBLIC_API_URL: https://api.rolliste.test
-      EXPO_PUBLIC_KEYCLOAK_ISSUER_URL: https://auth.rolliste.test/realms/rolliste
+      EXPO_PUBLIC_KEYCLOAK_ISSUER_URL: http://localhost:8080/realms/rolliste
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -186,6 +186,9 @@ jobs:
         if: matrix.app == 'mobile'
         working-directory: apps/mobile
         run: npm run export:web
+      - name: Démarrage du faux Keycloak
+        if: matrix.app == 'mobile'
+        run: node apps/mobile/lighthouse/fake-keycloak.mjs > fake-keycloak.log &
       - name: Audit Lighthouse
         id: lhci
         uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # v13.9.0
@@ -195,6 +198,10 @@ jobs:
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
           LHCI_UPLOAD__GITHUB_STATUS_CONTEXT_SUFFIX: /${{ matrix.app }}
+      - name: Vérification de l'écran audité
+        if: matrix.app == 'mobile'
+        # L'accueil n'affiche ses boutons qu'après avoir reçu la configuration de Keycloak.
+        run: grep -q 'Configuration envoyée' fake-keycloak.log
       - name: Tableau des scores
         if: always() && steps.lhci.outputs.manifest != ''
         env:
@@ -207,10 +214,10 @@ jobs:
           {
             echo "### Lighthouse ($APP)"
             echo
-            echo "| Page | Performance | Accessibilité | Bonnes pratiques | Rapport |"
-            echo "| - | - | - | - | - |"
+            echo "| Page | Performance | Accessibilité | Bonnes pratiques | SEO | Rapport |"
+            echo "| - | - | - | - | - | - |"
             jq -r --argjson links "$LINKS" '.[] | select(.isRepresentativeRun)
-              | "| \(.url) | \(.summary.performance * 100 | round) | \(.summary.accessibility * 100 | round) | \(.summary["best-practices"] * 100 | round) | \(if $links[.url] then "[ouvrir](\($links[.url]))" else "—" end) |"' <<< "$MANIFEST"
+              | "| \(.url) | \(.summary.performance * 100 | round) | \(.summary.accessibility * 100 | round) | \(.summary["best-practices"] * 100 | round) | \(.summary.seo * 100 | round) | \(if $links[.url] then "[ouvrir](\($links[.url]))" else "—" end) |"' <<< "$MANIFEST"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.lhci.outputs.resultsPath != ''
