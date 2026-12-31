@@ -1,30 +1,40 @@
+import { type DiscoveryDocument, fetchDiscoveryAsync } from 'expo-auth-session';
 import { useEffect, useState } from 'react';
+import { env } from '@/config/env';
 import { getAccessToken } from './session';
 
-export type SessionStatus =
-  'loading' | 'connected' | 'disconnected' | 'unreachable';
+/** Un joueur déconnecté reçoit les adresses de Keycloak, utiles pour se connecter. */
+export type Session =
+  | { status: 'loading' | 'connected' | 'unreachable' }
+  | { status: 'disconnected'; discovery: DiscoveryDocument };
 
-async function checkSession(): Promise<SessionStatus> {
+async function checkSession(): Promise<Session> {
   try {
     const accessToken = await getAccessToken();
-    return accessToken ? 'connected' : 'disconnected';
+    if (accessToken) {
+      return { status: 'connected' };
+    }
+    const discovery = await fetchDiscoveryAsync(
+      env.EXPO_PUBLIC_KEYCLOAK_ISSUER_URL,
+    );
+    return { status: 'disconnected', discovery };
   } catch {
-    return 'unreachable';
+    return { status: 'unreachable' };
   }
 }
 
 /** Vérifie à l'ouverture de l'écran si le joueur est encore connecté. */
 export function useSession() {
-  const [status, setStatus] = useState<SessionStatus>('loading');
+  const [session, setSession] = useState<Session>({ status: 'loading' });
 
   useEffect(() => {
-    void checkSession().then(setStatus);
+    void checkSession().then(setSession);
   }, []);
 
   async function retry() {
-    setStatus('loading');
-    setStatus(await checkSession());
+    setSession({ status: 'loading' });
+    setSession(await checkSession());
   }
 
-  return { status, retry };
+  return { session, retry };
 }
