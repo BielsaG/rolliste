@@ -116,7 +116,7 @@
       "publicClient": false,
       "clientAuthenticatorType": "client-secret",
       "secret": "${KEYCLOAK_WEB_CLIENT_SECRET}",
-      "redirectUris": ["http://localhost:3000/auth/callback"],
+      "redirectUris": ["http://localhost:3000/api/v1/auth/callback"],
       "webOrigins": [],
       "attributes": {
         "pkce.code.challenge.method": "S256",

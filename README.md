@@ -46,7 +46,7 @@ La configuration est rangée dans [`docker/compose.yaml`](docker/compose.yaml). 
 `COMPOSE_FILE` du `.env` permet de lancer `docker compose` depuis la racine du dépôt.
 
 ```bash
-cp .env.example .env   # une seule fois ; valeurs factices réservées au développement
+cp .env.example .env   # une seule fois ; puis remplir SESSION_ENCRYPTION_KEY (openssl rand -base64 32)
 npm run env:up         # démarre les services et attend qu'ils soient prêts
 npm run env:down       # arrête les services (les données sont conservées)
 npm run env:realm      # applique realm-rolliste.json au Keycloak local (les comptes sont conservés)
@@ -100,12 +100,16 @@ npx nx serve api    # compile, démarre et relance l'API à chaque modification
   [`apps/api/src/config/env.ts`](apps/api/src/config/env.ts)). Une variable absente ou invalide
   arrête l'API avec un message qui la nomme. En local, Nx charge le `.env` de la racine.
 
-  | Variable              | Obligatoire | Défaut        |
-  | --------------------- | ----------- | ------------- |
-  | `DATABASE_URL`        | oui         | —             |
-  | `KEYCLOAK_ISSUER_URL` | oui         | —             |
-  | `API_PORT`            | non         | `3000`        |
-  | `NODE_ENV`            | non         | `development` |
+  | Variable                     | Obligatoire | Défaut        |
+  | ---------------------------- | ----------- | ------------- |
+  | `DATABASE_URL`               | oui         | —             |
+  | `KEYCLOAK_ISSUER_URL`        | oui         | —             |
+  | `KEYCLOAK_WEB_CLIENT_SECRET` | oui         | —             |
+  | `API_URL`                    | oui         | —             |
+  | `WEB_URL`                    | oui         | —             |
+  | `SESSION_ENCRYPTION_KEY`     | oui         | —             |
+  | `API_PORT`                   | non         | `3000`        |
+  | `NODE_ENV`                   | non         | `development` |
 
 - **Authentification** : toutes les routes exigent un jeton Keycloak (`Authorization: Bearer …`),
   sauf `/api/v1/health` et `/api/v1/docs` ; sinon l'API répond 401.

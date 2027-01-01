@@ -1,8 +1,16 @@
+import { randomBytes } from 'node:crypto';
 import { validateEnv } from './env';
 
 const DATABASE_URL = 'postgresql://user:secret@localhost:5432/rolliste';
 const KEYCLOAK_ISSUER_URL = 'http://localhost:8080/realms/rolliste';
-const REQUIRED = { DATABASE_URL, KEYCLOAK_ISSUER_URL };
+const REQUIRED = {
+  DATABASE_URL,
+  KEYCLOAK_ISSUER_URL,
+  KEYCLOAK_WEB_CLIENT_SECRET: randomBytes(16).toString('hex'),
+  API_URL: 'http://localhost:3000',
+  WEB_URL: 'http://localhost:5173',
+  SESSION_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
+};
 
 describe('validateEnv', () => {
   it('applique les valeurs par défaut quand seules les variables obligatoires sont fournies', () => {
@@ -28,6 +36,26 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ DATABASE_URL })).toThrow(
       'KEYCLOAK_ISSUER_URL : variable obligatoire absente',
     );
+  });
+
+  it.each([
+    'KEYCLOAK_WEB_CLIENT_SECRET',
+    'API_URL',
+    'WEB_URL',
+    'SESSION_ENCRYPTION_KEY',
+  ])('exige %s pour la connexion du site MJ', (name) => {
+    expect(() => validateEnv({ ...REQUIRED, [name]: undefined })).toThrow(
+      `${name} : variable obligatoire absente`,
+    );
+  });
+
+  it('refuse une clé de chiffrement trop courte, sans l’afficher', () => {
+    const shortKey = randomBytes(16).toString('base64');
+    const error = captureError(() =>
+      validateEnv({ ...REQUIRED, SESSION_ENCRYPTION_KEY: shortKey }),
+    );
+    expect(error.message).toContain('SESSION_ENCRYPTION_KEY : valeur invalide');
+    expect(error.message).not.toContain(shortKey);
   });
 
   it('signale une valeur invalide sans l’afficher', () => {
