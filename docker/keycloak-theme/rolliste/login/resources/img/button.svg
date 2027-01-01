@@ -10,7 +10,7 @@
     @media (prefers-color-scheme: light) {
       .plate { fill: #6e2382; }
       .line { fill: #7e5a1a; }
-      .inner { opacity: 0.55; }
+      .inner { fill: #e3c98a; opacity: 0.6; } /* or clair : le doré du thème clair se perd sur le violet */
     }
   </style>
   <defs>
