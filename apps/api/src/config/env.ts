@@ -12,6 +12,16 @@ const envSchema = databaseEnvSchema.extend({
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   /** Adresse du realm Keycloak, émetteur des jetons. */
   KEYCLOAK_ISSUER_URL: z.url({ protocol: /^https?$/ }),
+  /** Secret du client Keycloak `rolliste-web` (site MJ). */
+  KEYCLOAK_WEB_CLIENT_SECRET: z.string().min(1),
+  /** Adresse publique de l'API, où Keycloak renvoie le MJ. */
+  API_URL: z.url({ protocol: /^https?$/ }),
+  /** Adresse du site MJ, ouverte après la connexion. */
+  WEB_URL: z.url({ protocol: /^https?$/ }),
+  /** Clé AES-256 (32 octets en base64) qui chiffre les jetons des sessions. */
+  SESSION_ENCRYPTION_KEY: z
+    .base64()
+    .refine((key) => Buffer.from(key, 'base64').length === 32),
 });
 
 export type Env = z.infer<typeof envSchema>;

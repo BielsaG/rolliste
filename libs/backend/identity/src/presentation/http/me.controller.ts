@@ -3,6 +3,7 @@ import { CurrentUser } from '@nestjs/authentication';
 import {
   ApiBearerAuth,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -15,6 +16,7 @@ import { MeResponseDto } from './dto/me-response.dto';
 
 @ApiTags('Compte')
 @ApiBearerAuth()
+@ApiCookieAuth()
 @Controller('me')
 export class MeController {
   constructor(private readonly getOrCreateProfile: GetOrCreateProfile) {}
@@ -31,7 +33,7 @@ export class MeController {
   })
   @ApiUnauthorizedResponse({
     description:
-      'Jeton absent, expiré, mal signé ou destiné à une autre application.',
+      'Ni jeton ni session valides : absents, expirés ou destinés à une autre application.',
   })
   @ApiConflictResponse({
     description: 'Plus aucun tag libre pour ce pseudo.',

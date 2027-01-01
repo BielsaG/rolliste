@@ -1,4 +1,4 @@
-/** Joueur identifié par son jeton Keycloak. */
+/** Joueur ou MJ connecté, par son jeton Keycloak (mobile) ou son cookie de session (site). */
 export interface AuthenticatedPlayer {
   /** Identifiant Keycloak (`sub` du jeton). */
   readonly keycloakId: string;
@@ -8,5 +8,7 @@ export interface AuthenticatedPlayer {
 declare module '@nestjs/authentication' {
   interface AuthenticationTypes {
     user: AuthenticatedPlayer;
+    /** Lu en même temps que la session. */
+    sessionExtra: { readonly player: AuthenticatedPlayer };
   }
 }

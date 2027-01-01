@@ -4,6 +4,10 @@ import type { Pool } from 'pg';
 export interface IdentityModuleOptions {
   /** Connexions PostgreSQL de l'API, partagées entre les modules. */
   readonly pool: Pool;
+  /** Adresse du site MJ, ouverte après la connexion. */
+  readonly webUrl: string;
+  /** Clé de 32 octets qui chiffre les jetons des sessions. */
+  readonly sessionEncryptionKey: Buffer;
 }
 
 export const {

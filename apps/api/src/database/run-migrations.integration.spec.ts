@@ -1,3 +1,4 @@
+import { identityMigrations } from '@rolliste/identity';
 import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,
@@ -29,8 +30,9 @@ describe('runMigrations', () => {
     await runMigrations(db);
 
     const { rows } = await sql<{ name: string }>`
-      select name from identity.kysely_migration`.execute(db);
-    expect(rows).toHaveLength(1);
+      select name from identity.kysely_migration order by name`.execute(db);
+    const migrations = await identityMigrations.provider.getMigrations();
+    expect(rows.map(({ name }) => name)).toEqual(Object.keys(migrations));
   });
 
   it('nomme le schéma dont une migration échoue', async () => {
