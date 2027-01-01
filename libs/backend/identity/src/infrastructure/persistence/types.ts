@@ -10,6 +10,30 @@ export interface ProfileTable {
   updatedAt: Generated<Date>;
 }
 
+export interface SessionTable {
+  /** Empreinte du numéro de session. */
+  id: string;
+  profileId: string;
+  /** Chiffré. */
+  refreshToken: string;
+  /** Chiffré. */
+  idToken: string;
+  createdAt: Date;
+  lastActiveAt: Date;
+  expiresAt: Date;
+}
+
+export interface LoginAttemptTable {
+  state: string;
+  provider: string;
+  codeVerifier: string;
+  nonce: string | null;
+  createdAt: Date;
+  expiresAt: Date;
+}
+
 export interface IdentityDatabase {
   profile: ProfileTable;
+  session: SessionTable;
+  loginAttempt: LoginAttemptTable;
 }

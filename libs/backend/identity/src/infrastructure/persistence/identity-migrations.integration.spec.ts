@@ -38,15 +38,20 @@ describe('Migrations du schéma identity', () => {
     await container?.stop();
   });
 
-  it('crée la table des profils dans le schéma identity, puis la supprime', async () => {
+  it('crée les tables du schéma identity, puis les supprime', async () => {
     expect((await migrator.migrateToLatest()).error).toBeUndefined();
     expect(await tables()).toEqual([
       'kysely_migration',
       'kysely_migration_lock',
+      'login_attempt',
       'profile',
+      'session',
     ]);
 
     expect((await migrator.migrateTo(NO_MIGRATIONS)).error).toBeUndefined();
-    expect(await tables()).not.toContain('profile');
+    expect(await tables()).toEqual([
+      'kysely_migration',
+      'kysely_migration_lock',
+    ]);
   });
 });
