@@ -1,25 +1,32 @@
 import {
   Authenticate,
+  CurrentSession,
   CurrentUser,
   OidcService,
   Public,
+  type SessionRecord,
+  SignInService,
 } from '@nestjs/authentication';
 import {
   BadRequestException,
   Controller,
   Get,
   Header,
+  HttpCode,
   HttpException,
   Inject,
   Logger,
   ParseEnumPipe,
+  Post,
   Query,
   Redirect,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCookieAuth,
+  ApiForbiddenResponse,
   ApiFoundResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiQuery,
@@ -29,6 +36,7 @@ import {
   IDENTITY_MODULE_OPTIONS,
   type IdentityModuleOptions,
 } from '../../identity.module-definition';
+import { KeycloakSessions } from '../../infrastructure/session/keycloak-sessions';
 import { LoginTokens } from '../../infrastructure/session/login-tokens';
 import { WebSessionProvider } from '../../infrastructure/session/web-session.provider';
 import type { AuthenticatedPlayer } from '../authenticated-player';
@@ -51,6 +59,8 @@ export class AuthController {
   constructor(
     private readonly oidc: OidcService,
     private readonly loginTokens: LoginTokens,
+    private readonly signIn: SignInService,
+    private readonly keycloakSessions: KeycloakSessions,
     @Inject(IDENTITY_MODULE_OPTIONS)
     private readonly options: IdentityModuleOptions,
   ) {}
@@ -133,6 +143,24 @@ export class AuthController {
     @CurrentUser() player: AuthenticatedPlayer | null,
   ): SessionResponseDto {
     return { connected: player !== null };
+  }
+
+  @Post('logout')
+  @HttpCode(204)
+  @Authenticate({ optional: true, providers: [WebSessionProvider] })
+  @ApiCookieAuth()
+  @ApiOperation({
+    summary: 'Se déconnecter',
+    description:
+      'Ferme la session du site et celle de Keycloak. Sans session ouverte, ne fait rien.',
+  })
+  @ApiNoContentResponse({ description: 'Session fermée, cookie effacé.' })
+  @ApiForbiddenResponse({ description: 'Requête envoyée par un autre site.' })
+  async logout(@CurrentSession() session: SessionRecord | null): Promise<void> {
+    if (session !== null) {
+      await this.keycloakSessions.close(session.id);
+    }
+    await this.signIn.signOut();
   }
 
   /** Le MJ ne voit aucun détail technique : la cause est seulement écrite dans les journaux. */

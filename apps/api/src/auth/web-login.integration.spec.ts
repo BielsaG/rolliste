@@ -24,6 +24,13 @@ interface PendingCode {
   readonly claims: Record<string, unknown>;
 }
 
+/** Réponses du faux Keycloak après la connexion. */
+interface KeycloakAccount {
+  state: 'active' | 'disabled' | 'down';
+  readonly renewed: string[];
+  readonly revoked: string[];
+}
+
 const { publicKey, privateKey } = generateKeyPairSync('rsa', {
   modulusLength: 2048,
 });
@@ -36,8 +43,11 @@ function signToken(claims: Record<string, unknown>): string {
   return `${content}.${signature.toString('base64url')}`;
 }
 
-/** Remplace Keycloak : configuration, clés publiques et échange d'un code contre des jetons. */
-function startKeycloak(codes: Map<string, PendingCode>): Promise<Server> {
+/** Remplace Keycloak : configuration, clés publiques et échange d'un code, renouvellement et révocation. */
+function startKeycloak(
+  codes: Map<string, PendingCode>,
+  account: KeycloakAccount,
+): Promise<Server> {
   const server = createServer(async (req, res) => {
     const { port } = server.address() as AddressInfo;
     const issuer = `http://localhost:${port}`;
@@ -57,8 +67,18 @@ function startKeycloak(codes: Map<string, PendingCode>): Promise<Server> {
         return reply({
           keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'cle' }],
         });
-      case '/token': {
+      case '/token':
+      case '/protocol/openid-connect/token': {
         const form = new URLSearchParams(await text(req));
+        if (form.get('grant_type') === 'refresh_token') {
+          account.renewed.push(form.get('refresh_token') ?? '');
+          if (account.state === 'active') {
+            return reply({ refresh_token: 'jeton-renouvele' });
+          }
+          return account.state === 'disabled'
+            ? reply({ error: 'invalid_grant' }, 400)
+            : reply({}, 503);
+        }
         const code = form.get('code') ?? '';
         const pending = codes.get(code);
         codes.delete(code);
@@ -84,6 +104,11 @@ function startKeycloak(codes: Map<string, PendingCode>): Promise<Server> {
           expires_in: 300,
         });
       }
+      case '/protocol/openid-connect/revoke':
+        account.revoked.push(
+          new URLSearchParams(await text(req)).get('token') ?? '',
+        );
+        return reply({});
       default:
         return reply({}, 404);
     }
@@ -95,6 +120,11 @@ function startKeycloak(codes: Map<string, PendingCode>): Promise<Server> {
 
 describe('Connexion du site MJ', () => {
   const codes = new Map<string, PendingCode>();
+  const account: KeycloakAccount = {
+    state: 'active',
+    renewed: [],
+    revoked: [],
+  };
   let container: StartedPostgreSqlContainer;
   let db: Kysely<unknown>;
   let keycloak: Server;
@@ -108,7 +138,7 @@ describe('Connexion du site MJ', () => {
       }),
     });
     await runMigrations(db);
-    keycloak = await startKeycloak(codes);
+    keycloak = await startKeycloak(codes, account);
     const { port } = keycloak.address() as AddressInfo;
     process.env['KEYCLOAK_ISSUER_URL'] = `http://localhost:${port}`;
     process.env['DATABASE_URL'] = container.getConnectionUri();
@@ -131,6 +161,11 @@ describe('Connexion du site MJ', () => {
 
   const get = (path: string, cookie = '') =>
     request(app.getHttpServer()).get(`/api/v1${path}`).set('Cookie', cookie);
+
+  const logOut = (cookie: string, headers: Record<string, string> = {}) =>
+    request(app.getHttpServer())
+      .post('/api/v1/auth/logout')
+      .set({ Cookie: cookie, ...headers });
 
   const cookiesOf = (response: request.Response): string[] =>
     response.get('Set-Cookie') ?? [];
@@ -291,5 +326,86 @@ describe('Connexion du site MJ', () => {
         db,
       );
     }
+  });
+
+  describe('fin de session', () => {
+    beforeEach(() => {
+      account.state = 'active';
+      account.renewed.length = 0;
+      account.revoked.length = 0;
+    });
+
+    /** Ouvre une session dont le compte a été vérifié il y a plus de 15 minutes. */
+    async function openStaleSession() {
+      const cookie = valueOf(sessionCookieOf(await logIn()));
+      await sql`update identity.session
+        set checked_at = now() - interval '16 minutes'`.execute(db);
+      return cookie;
+    }
+
+    it('Cas passant – session web fermée après la déconnexion', async () => {
+      const cookie = valueOf(sessionCookieOf(await logIn()));
+
+      const response = await logOut(cookie, {
+        'Sec-Fetch-Site': 'same-origin',
+      });
+
+      expect(response.status).toBe(204);
+      expect(sessionCookieOf(response)).toMatch(
+        /Max-Age=0|Expires=Thu, 01 Jan/,
+      );
+      expect((await get('/me', cookie)).status).toBe(401);
+      expect(account.revoked).toEqual(['jeton-refresh']);
+    });
+
+    it('accepte une déconnexion sans session ouverte', async () => {
+      expect((await logOut('')).status).toBe(204);
+      expect(account.revoked).toEqual([]);
+    });
+
+    it('Cas passant – compte toujours actif', async () => {
+      const cookie = await openStaleSession();
+
+      const responses = await Promise.all([
+        get('/me', cookie),
+        get('/me', cookie),
+        get('/me', cookie),
+      ]);
+
+      expect(responses.map(({ status }) => status)).toEqual([200, 200, 200]);
+      expect(account.renewed).toEqual(['jeton-refresh']);
+      await logOut(cookie);
+      expect(account.revoked).toEqual(['jeton-renouvele']);
+    });
+
+    it('Cas passant – Keycloak injoignable pendant la vérification', async () => {
+      const cookie = await openStaleSession();
+      account.state = 'down';
+
+      expect((await get('/me', cookie)).status).toBe(200);
+      expect(account.renewed).toHaveLength(1);
+    });
+
+    it('Cas non passant – compte désactivé', async () => {
+      const cookie = await openStaleSession();
+      account.state = 'disabled';
+
+      expect((await get('/me', cookie)).status).toBe(401);
+      account.state = 'active';
+      expect((await get('/me', cookie)).status).toBe(401);
+    });
+
+    it.each([
+      ['Sec-Fetch-Site', 'cross-site'],
+      ['Origin', 'https://autre-site.test'],
+    ])(
+      'Cas non passant – requête envoyée par un autre site (%s)',
+      async (header, value) => {
+        const cookie = valueOf(sessionCookieOf(await logIn()));
+
+        expect((await logOut(cookie, { [header]: value })).status).toBe(403);
+        expect((await get('/me', cookie)).status).toBe(200);
+      },
+    );
   });
 });

@@ -1,6 +1,11 @@
-import type { OidcService } from '@nestjs/authentication';
+import type {
+  OidcService,
+  SessionRecord,
+  SignInService,
+} from '@nestjs/authentication';
 import { BadRequestException, Logger } from '@nestjs/common';
 import type { IdentityModuleOptions } from '../../identity.module-definition';
+import type { KeycloakSessions } from '../../infrastructure/session/keycloak-sessions';
 import { LoginTokens } from '../../infrastructure/session/login-tokens';
 import { AuthController } from './auth.controller';
 
@@ -11,9 +16,13 @@ describe('AuthController', () => {
   const loginTokens = new LoginTokens();
   const start = vi.fn();
   const finish = vi.fn();
+  const signOut = vi.fn();
+  const close = vi.fn();
   const controller = new AuthController(
     { start, finish } as unknown as OidcService,
     loginTokens,
+    { signOut } as unknown as SignInService,
+    { close } as unknown as KeycloakSessions,
     { webUrl: 'http://localhost:5173' } as IdentityModuleOptions,
   );
   const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue(undefined);
@@ -51,10 +60,9 @@ describe('AuthController', () => {
   });
 
   it('termine la connexion dans son propre contexte de jetons', async () => {
-    const tokens = { refreshToken: 'refresh', idToken: 'id' };
     finish.mockImplementation(async () => {
-      loginTokens.set(tokens);
-      expect(loginTokens.get()).toEqual(tokens);
+      loginTokens.set('refresh');
+      expect(loginTokens.get()).toBe('refresh');
       return { url: 'http://localhost:5173', cookies: [] };
     });
     const query = { code: 'code', state: 'abc' };
@@ -73,6 +81,20 @@ describe('AuthController', () => {
     });
     expect(warn).toHaveBeenCalledWith('Connexion refusée : state mismatch');
     expect(error).not.toHaveBeenCalled();
+  });
+
+  it('ferme la session Keycloak, puis celle du site', async () => {
+    await controller.logout({ id: 'empreinte' } as SessionRecord);
+
+    expect(close).toHaveBeenCalledWith('empreinte');
+    expect(signOut).toHaveBeenCalledAfter(close);
+  });
+
+  it('efface le cookie même sans session ouverte', async () => {
+    await controller.logout(null);
+
+    expect(close).not.toHaveBeenCalled();
+    expect(signOut).toHaveBeenCalledOnce();
   });
 
   it('indique seulement si une session est ouverte', () => {

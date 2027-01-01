@@ -5,6 +5,9 @@ import { KEYCLOAK_PROVIDER } from '@rolliste/identity';
 import type { Env } from '../config/env';
 import { KeycloakJwtProvider } from './keycloak-jwt.provider';
 
+/** Client Keycloak du site MJ. */
+export const WEB_CLIENT_ID = 'rolliste-web';
+
 /** `__Host-Http-` : cookie posé par l'API seulement, jamais par un autre site ni par du JavaScript. */
 export const SESSION_COOKIE = '__Host-Http-sid';
 
@@ -36,7 +39,7 @@ export const SESSION_COOKIE = '__Host-Http-sid';
             providers: {
               [KEYCLOAK_PROVIDER]: {
                 issuer: config.get('KEYCLOAK_ISSUER_URL', { infer: true }),
-                clientId: 'rolliste-web',
+                clientId: WEB_CLIENT_ID,
                 clientSecret: config.get('KEYCLOAK_WEB_CLIENT_SECRET', {
                   infer: true,
                 }),

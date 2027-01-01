@@ -22,7 +22,7 @@ import { KyselySessionStore } from './kysely-session.store';
 import type { IdentityDatabase } from './types';
 
 const MAX_PENDING = 5;
-const TOKENS = { refreshToken: 'jeton-refresh', idToken: 'jeton-id' };
+const REFRESH_TOKEN = 'jeton-refresh';
 
 describe('Sessions et connexions en cours', () => {
   const cipher = new TokenCipher(randomBytes(32));
@@ -65,7 +65,7 @@ describe('Sessions et connexions en cours', () => {
 
   const createSession = (record: SessionRecord) =>
     loginTokens.run(() => {
-      loginTokens.set(TOKENS);
+      loginTokens.set(REFRESH_TOKEN);
       return sessions.createSession(record);
     });
 
@@ -159,7 +159,7 @@ describe('Sessions et connexions en cours', () => {
     await expect(run()).resolves.toBeUndefined();
   });
 
-  it('chiffre les jetons et les lie à leur session', async () => {
+  it('chiffre le jeton et le lie à sa session', async () => {
     const userId = randomUUID();
     await createProfile(userId);
     const { id } = newSession(userId);
@@ -167,15 +167,15 @@ describe('Sessions et connexions en cours', () => {
 
     const row = await db
       .selectFrom('session')
-      .select(['refreshToken', 'idToken'])
+      .select('refreshToken')
       .where('id', '=', id)
       .executeTakeFirstOrThrow();
 
-    expect(JSON.stringify(row)).not.toContain('jeton');
+    expect(row.refreshToken).not.toContain('jeton');
     expect(cipher.decrypt(row.refreshToken, `${id}:refresh_token`)).toBe(
-      TOKENS.refreshToken,
+      REFRESH_TOKEN,
     );
-    expect(cipher.decrypt(row.idToken, `${id}:id_token`)).toBe(TOKENS.idToken);
+    expect(await sessions.findRefreshToken(id)).toBe(REFRESH_TOKEN);
   });
 
   it('garde une session par appareil, et les supprime avec le profil', async () => {
@@ -188,6 +188,54 @@ describe('Sessions et connexions en cours', () => {
     await db.deleteFrom('profile').where('id', '=', userId).execute();
 
     expect(await sessions.listUserSessions(userId)).toEqual([]);
+  });
+
+  describe('vérification du compte', () => {
+    const minutesAfter = (date: Date, minutes: number) =>
+      new Date(date.getTime() + minutes * 60_000);
+
+    async function openSession() {
+      const userId = randomUUID();
+      await createProfile(userId);
+      const session = newSession(userId);
+      await createSession(session);
+      return session;
+    }
+
+    it('attend son tour après la connexion', async () => {
+      const { id, createdAt } = await openSession();
+
+      await expect(
+        sessions.claimCheck(id, new Date(), minutesAfter(createdAt, -1)),
+      ).resolves.toBeUndefined();
+    });
+
+    it('est confiée à une seule requête parmi plusieurs simultanées', async () => {
+      const { id, createdAt } = await openSession();
+      const now = minutesAfter(createdAt, 20);
+      const dueBefore = minutesAfter(createdAt, 5);
+
+      const claims = await Promise.all(
+        Array.from({ length: 10 }, () =>
+          sessions.claimCheck(id, now, dueBefore),
+        ),
+      );
+
+      expect(claims.filter((token) => token !== undefined)).toEqual([
+        REFRESH_TOKEN,
+      ]);
+    });
+
+    it('garde le nouveau jeton, sauf si la session est fermée', async () => {
+      const { id } = await openSession();
+
+      expect(await sessions.replaceRefreshToken(id, 'nouveau')).toBe(true);
+      expect(await sessions.findRefreshToken(id)).toBe('nouveau');
+
+      await sessions.deleteSession(id);
+      expect(await sessions.replaceRefreshToken(id, 'autre')).toBe(false);
+      expect(await sessions.findRefreshToken(id)).toBeUndefined();
+    });
   });
 
   it('refuse une session en attente de double authentification', async () => {
