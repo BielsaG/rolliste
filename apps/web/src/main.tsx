@@ -14,6 +14,9 @@ if (!rootElement) {
   throw new Error('Élément #root introuvable dans index.html');
 }
 
+// Chaque page a son propre titre ; le navigateur garderait celui d'index.html, placé avant.
+document.querySelector('title')?.remove();
+
 createRoot(rootElement).render(
   <StrictMode>
     <App queryClient={queryClient} router={router} />
