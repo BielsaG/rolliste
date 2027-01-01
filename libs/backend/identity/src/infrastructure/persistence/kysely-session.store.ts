@@ -22,13 +22,27 @@ export class KyselySessionStore implements SessionStore {
     private readonly loginTokens: LoginTokens,
   ) {}
 
+  /** Lit aussi le joueur, pour éviter une seconde requête à chaque appel du site. */
   async getSession(id: string): Promise<SessionRecord | undefined> {
     const row = await this.db
       .selectFrom('session')
-      .select(COLUMNS)
-      .where('id', '=', id)
+      .innerJoin('profile', 'profile.id', 'session.profileId')
+      .select([
+        'session.id',
+        'session.profileId',
+        'session.createdAt',
+        'session.lastActiveAt',
+        'session.expiresAt',
+        'profile.keycloakId',
+        'profile.pseudo',
+      ])
+      .where('session.id', '=', id)
       .executeTakeFirst();
-    return row && toRecord(row);
+    if (row === undefined) {
+      return undefined;
+    }
+    const { keycloakId, pseudo, ...session } = row;
+    return { ...toRecord(session), extra: { player: { keycloakId, pseudo } } };
   }
 
   /**

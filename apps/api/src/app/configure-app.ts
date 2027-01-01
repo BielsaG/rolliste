@@ -1,6 +1,7 @@
 import { type INestApplication, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SESSION_COOKIE } from '../auth/auth.module';
 import type { Env } from '../config/env';
 
 const API_VERSION = '0.2.0'; // x-release-please-version
@@ -30,6 +31,7 @@ export function configureApp(app: INestApplication): void {
         )
         .setVersion(API_VERSION)
         .addBearerAuth()
+        .addCookieAuth(SESSION_COOKIE)
         .build(),
     );
     SwaggerModule.setup(OPENAPI_PATH, app, document);

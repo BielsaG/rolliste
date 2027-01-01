@@ -178,7 +178,9 @@ describe('Jeton de connexion et GET /api/v1/me', () => {
 
     expect(response.status).toBe(200);
     const me = response.body.paths['/api/v1/me'].get;
-    expect(me.security).toEqual([{ bearer: [] }]);
+    expect(me.security).toEqual(
+      expect.arrayContaining([{ bearer: [] }, { cookie: [] }]),
+    );
     expect(me.responses['200'].content['application/json'].schema).toEqual({
       $ref: '#/components/schemas/MeResponseDto',
     });
