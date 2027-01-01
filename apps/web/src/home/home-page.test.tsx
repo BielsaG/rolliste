@@ -13,6 +13,15 @@ describe('Accueil du site MJ', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('propose au visiteur de créer un compte par l’API', async () => {
+    stubSession({ connected: false });
+
+    renderApp('/');
+
+    const link = await screen.findByRole('link', { name: 'Créer un compte' });
+    expect(link.getAttribute('href')).toBe('/api/v1/auth/login?mode=register');
+  });
+
   it('Cas passant – connexion MJ réussie', async () => {
     stubSession({ connected: true });
 
