@@ -164,7 +164,7 @@ jobs:
       matrix:
         app: [web, mobile]
     env:
-      # Adresse factice : l'API est injoignable pendant l'audit. Keycloak est simulé.
+      # Application joueur : API injoignable (adresse factice), Keycloak simulé.
       EXPO_PUBLIC_API_URL: https://api.rolliste.test
       EXPO_PUBLIC_KEYCLOAK_ISSUER_URL: http://localhost:8080/realms/rolliste
     steps:
@@ -181,6 +181,12 @@ jobs:
       - name: Build du site MJ
         if: matrix.app == 'web'
         run: npx nx build web
+      - name: Réponse simulée de l'API (visiteur non connecté)
+        if: matrix.app == 'web'
+        # Le site et l'API ont la même adresse : un fichier au bon chemin suffit.
+        run: |
+          mkdir -p apps/web/dist/api/v1/auth
+          printf '{"connected":false}' > apps/web/dist/api/v1/auth/session
       - name: Export web de l'application joueur
         if: matrix.app == 'mobile'
         working-directory: apps/mobile
@@ -197,7 +203,16 @@ jobs:
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
           LHCI_UPLOAD__GITHUB_STATUS_CONTEXT_SUFFIX: /${{ matrix.app }}
-      - name: Vérification de l'écran audité
+      - name: Vérification de l'écran audité (site MJ)
+        if: matrix.app == 'web'
+        env:
+          RESULTS: ${{ steps.lhci.outputs.resultsPath }}
+        # Si l'accueil n'a pas reçu la réponse simulée (19 octets), c'est l'écran de panne qui est audité.
+        run: |
+          jq -es 'all(any(.audits["network-requests"].details.items[];
+            (.url | endswith("/api/v1/auth/session")) and .statusCode == 200 and .resourceSize == 19))' \
+            "$RESULTS"/lhr-*.json
+      - name: Vérification de l'écran audité (application joueur)
         if: matrix.app == 'mobile'
         # L'accueil n'affiche ses boutons qu'après avoir reçu la configuration de Keycloak.
         run: grep -q 'Configuration envoyée' fake-keycloak.log
