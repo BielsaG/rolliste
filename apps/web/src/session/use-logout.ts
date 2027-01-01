@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { sessionQuery } from './session-query';
+import { sessionMarker } from './session-marker';
 
 const LOGOUT_URL = '/api/v1/auth/logout';
 const TIMEOUT_MS = 10_000;
@@ -20,6 +21,7 @@ export function useLogout() {
     onSuccess: async () => {
       // Une lecture commencée avant la déconnexion ne doit pas rétablir l'ancien état.
       await queryClient.cancelQueries(sessionQuery);
+      sessionMarker.clear();
       queryClient.setQueryData(sessionQuery.queryKey, { connected: false });
     },
     // Hors ligne, l'échec s'affiche tout de suite.

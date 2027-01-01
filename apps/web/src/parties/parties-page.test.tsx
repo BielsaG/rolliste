@@ -3,6 +3,10 @@ import { renderApp, stubSession } from '../../tests/render-app';
 import { sessionQuery } from '../session/session-query';
 
 describe('Mes parties', () => {
+  afterEach(() => {
+    sessionStorage.clear();
+  });
+
   it('renvoie le visiteur vers l’accueil', async () => {
     stubSession({ connected: false });
 
@@ -10,6 +14,7 @@ describe('Mes parties', () => {
 
     await screen.findByRole('link', { name: 'Se connecter' });
     expect(router.state.location.pathname).toBe('/');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('garde le MJ connecté sur la page pendant une coupure passagère', async () => {
@@ -26,6 +31,21 @@ describe('Mes parties', () => {
       ),
     );
     expect(screen.getByRole('heading', { name: 'Mes parties' })).toBeTruthy();
+  });
+
+  it('Cas non passant – session MJ expirée', async () => {
+    const fetch = stubSession({ connected: true });
+    const { queryClient, router } = renderApp('/parties');
+    await screen.findByRole('heading', { name: 'Mes parties' });
+
+    fetch.mockImplementation(async () => Response.json({ connected: false }));
+    await queryClient.refetchQueries(sessionQuery);
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Votre session a expiré, reconnectez-vous.',
+    );
+    expect(router.state.location.pathname).toBe('/');
+    expect(screen.getByRole('link', { name: 'Se connecter' })).toBeTruthy();
   });
 
   it('Cas passant – déconnexion MJ', async () => {
@@ -46,6 +66,7 @@ describe('Mes parties', () => {
       '/api/v1/auth/logout',
       expect.objectContaining({ method: 'POST' }),
     );
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('invite à réessayer une déconnexion qui n’a pas abouti', async () => {
