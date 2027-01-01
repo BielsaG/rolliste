@@ -7,6 +7,8 @@
   --primary: #43195a;
   --primary-border: #c9a55c;
   --primary-text: #f6ead0;
+  --line-height: 1.5;
+  --font-size-title: 2rem;
   --spacing-medium: 1.5rem;
   --spacing-large: 2rem;
   --touch-height: 3rem;
@@ -31,15 +33,15 @@
 }
 
 body {
-  margin: 0;
   background: var(--background);
   color: var(--text);
   font-family: system-ui, sans-serif;
+  line-height: var(--line-height);
 }
 
-h1,
-p {
-  margin: 0;
+h1 {
+  font-size: var(--font-size-title);
+  font-weight: 700;
 }
 
 :focus-visible {

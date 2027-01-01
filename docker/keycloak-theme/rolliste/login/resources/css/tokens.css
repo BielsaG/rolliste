@@ -1,0 +1,91 @@
+/*
+ * Toutes les valeurs de la charte (maquette V1) : pour changer l'apparence, modifier ce fichier.
+ * Mêmes noms que apps/web/src/theme/base.css quand la valeur existe aussi sur le site.
+ * Un fond SVG ne lit pas les variables : les couleurs du bouton et du losange sont en tête de
+ * img/button.svg et img/diamond.svg.
+ */
+:root {
+  color-scheme: dark;
+
+  --background: #1a1216;
+  --raised: #32242c;
+  --border: #45333d;
+  --text: #f0e6ec;
+  --text-muted: #bfaeb8;
+  --gold: #c9a55c;
+  --action: #c77de6;
+  --error: #f07a7a;
+  --success: #8fcb6b;
+  --warning: #f2a65a;
+  --primary-text: #f6ead0;
+
+  /* Filets : l'or, plus ou moins appuyé. */
+  --field-border: color-mix(in srgb, var(--gold) 65%, transparent);
+
+  /* Lueurs du fond. Plus fortes, le texte doré passerait sous le contraste de 4,5. */
+  --page-glow: color-mix(in srgb, var(--gold) 10%, transparent);
+  --cover-glow: color-mix(in srgb, var(--gold) 9%, transparent);
+  --cover-tint: color-mix(in srgb, var(--action) 5%, transparent);
+  --cover-from: var(--raised);
+
+  --font-title: 'Cinzel', serif;
+  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-size-caption: 0.75rem;
+  --font-size-small: 0.875rem;
+  --font-size-body: 1rem;
+  --font-size-large: 1.125rem;
+  --font-size-title: 1.625rem;
+  --line-height: 1.5;
+
+  --spacing-small: 0.625rem;
+  --spacing-medium: 1.5rem;
+  --spacing-large: 2rem;
+  --touch-height: 3rem;
+  --button-height: 3.0625rem;
+  --field-padding: 0.625rem; /* Le texte commence au bout de l'arc du cadre. */
+  --form-width: 25rem;
+  --cover-width: 50vw;
+  --promises-width: 24rem;
+
+  --tag-radius: 6px;
+  --focus-width: 2px;
+  --diamond-size: 9px;
+
+  --button-plate: url('../img/button.svg');
+  --field-frame: url('../img/field-frame.svg');
+  --field-focus: url('../img/field-focus.svg');
+  --diamond: url('../img/diamond.svg');
+  --logo: url('../img/logo.svg');
+  --logo-width: 15rem;
+  --logo-ratio: 438 / 92.9;
+  --die: url('../img/icon.svg');
+  --die-size: 32rem;
+  --die-opacity: 0.07;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --background: #f4ecd8;
+    --raised: #eadfc6;
+    --border: #d4c4a0;
+    --text: #241a26;
+    --text-muted: #5b4e5e;
+    --gold: #7e5a1a;
+    --action: #8a2b9e;
+    --error: #b0302e;
+    --success: #3f6e22;
+    --warning: #9a4f12;
+    --primary-text: #fbf3e0;
+
+    /* Filets : l'or, plus ou moins appuyé. */
+    --field-border: color-mix(in srgb, var(--gold) 90%, transparent);
+
+    /* Lueurs du fond. Plus fortes, le texte doré passerait sous le contraste de 4,5. */
+    --page-glow: color-mix(in srgb, var(--gold) 6%, transparent);
+    --cover-glow: color-mix(in srgb, var(--gold) 3%, transparent);
+    --cover-tint: color-mix(in srgb, var(--action) 2%, transparent);
+    --cover-from: color-mix(in srgb, var(--raised) 50%, var(--background));
+  }
+}

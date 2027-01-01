@@ -1,0 +1,10 @@
+<!-- Losange des filets et des listes. Couleurs action et gold de tokens.css, à changer ici aussi. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">
+  <style>
+    path { fill: #c77de6; stroke: #c9a55c; stroke-linejoin: round; }
+    @media (prefers-color-scheme: light) {
+      path { fill: #8a2b9e; stroke: #7e5a1a; }
+    }
+  </style>
+  <path d="M4.5 0.7 8.3 4.5 4.5 8.3 0.7 4.5Z"/>
+</svg>

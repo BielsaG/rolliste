@@ -2,6 +2,7 @@
   "realm": "rolliste",
   "enabled": true,
   "displayName": "Rolliste",
+  "loginTheme": "rolliste",
   "sslRequired": "external",
   "registrationAllowed": true,
   "registrationEmailAsUsername": true,
