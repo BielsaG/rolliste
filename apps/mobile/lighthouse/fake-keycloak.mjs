@@ -12,16 +12,25 @@ const configuration = {
   revocation_endpoint: `${ENDPOINT}/revoke`,
 };
 
+// Seule une page servie en local peut lire la réponse (le port de Lighthouse change à chaque audit).
+const LOCAL_ORIGIN = /^http:\/\/localhost:\d+$/;
+
 createServer((request, response) => {
+  const origin = request.headers.origin ?? '';
   const isDiscovery =
+    request.method === 'GET' &&
     request.url === '/realms/rolliste/.well-known/openid-configuration';
-  response.writeHead(isDiscovery ? 200 : 404, {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': '*',
-    'Content-Type': 'application/json',
-  });
-  response.end(JSON.stringify(isDiscovery ? configuration : {}));
-  if (isDiscovery && request.method === 'GET') {
-    console.log('Configuration envoyée');
+
+  if (!isDiscovery || !LOCAL_ORIGIN.test(origin)) {
+    response.writeHead(isDiscovery ? 403 : 404).end();
+    return;
   }
-}).listen(PORT);
+
+  response.writeHead(200, {
+    'Access-Control-Allow-Origin': origin,
+    'Content-Type': 'application/json',
+    Vary: 'Origin',
+  });
+  response.end(JSON.stringify(configuration));
+  console.log('Configuration envoyée');
+}).listen(PORT, 'localhost');
