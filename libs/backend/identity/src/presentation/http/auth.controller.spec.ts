@@ -74,4 +74,11 @@ describe('AuthController', () => {
     expect(warn).toHaveBeenCalledWith('Connexion refusée : state mismatch');
     expect(error).not.toHaveBeenCalled();
   });
+
+  it('indique seulement si une session est ouverte', () => {
+    const player = { keycloakId: 'id-keycloak', pseudo: 'Merlin' };
+
+    expect(controller.session(player)).toEqual({ connected: true });
+    expect(controller.session(null)).toEqual({ connected: false });
+  });
 });

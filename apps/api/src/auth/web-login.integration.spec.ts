@@ -221,6 +221,26 @@ describe('Connexion du site MJ', () => {
     expect((await get('/me', `${SESSION}${'a'.repeat(43)}`)).status).toBe(401);
   });
 
+  it('indique qu’une session est ouverte, sans autre information', async () => {
+    const cookie = valueOf(sessionCookieOf(await logIn()));
+
+    const response = await get('/auth/session', cookie);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ connected: true });
+    expect(response.headers['cache-control']).toBe('no-store');
+  });
+
+  it.each([
+    ['sans cookie', ''],
+    ['avec un cookie inconnu', `${SESSION}${'a'.repeat(43)}`],
+  ])('répond 200 à un visiteur %s', async (_, cookie) => {
+    const response = await get('/auth/session', cookie);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ connected: false });
+  });
+
   it('Cas non passant – retour de connexion non demandé', async () => {
     const response = await get('/auth/callback?code=a&state=b');
 

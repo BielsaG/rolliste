@@ -1,8 +1,14 @@
-import { OidcService, Public } from '@nestjs/authentication';
+import {
+  Authenticate,
+  CurrentUser,
+  OidcService,
+  Public,
+} from '@nestjs/authentication';
 import {
   BadRequestException,
   Controller,
   Get,
+  Header,
   HttpException,
   Inject,
   Logger,
@@ -12,7 +18,9 @@ import {
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiCookieAuth,
   ApiFoundResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiQuery,
   ApiTags,
@@ -22,6 +30,9 @@ import {
   type IdentityModuleOptions,
 } from '../../identity.module-definition';
 import { LoginTokens } from '../../infrastructure/session/login-tokens';
+import { WebSessionProvider } from '../../infrastructure/session/web-session.provider';
+import type { AuthenticatedPlayer } from '../authenticated-player';
+import { SessionResponseDto } from './dto/session-response.dto';
 
 /** Nom de Keycloak dans la configuration de la connexion. */
 export const KEYCLOAK_PROVIDER = 'keycloak';
@@ -103,6 +114,25 @@ export class AuthController {
     } catch (error) {
       return this.backToSite(error);
     }
+  }
+
+  @Get('session')
+  @Authenticate({ optional: true, providers: [WebSessionProvider] })
+  @Header('Cache-Control', 'no-store')
+  @ApiCookieAuth()
+  @ApiOperation({
+    summary: 'Savoir si une session est ouverte',
+    description:
+      'Répond 200 même sans session : pour un visiteur, ce n’est pas une erreur.',
+  })
+  @ApiOkResponse({
+    description: 'Session ouverte ou non, sans autre information.',
+    type: SessionResponseDto,
+  })
+  session(
+    @CurrentUser() player: AuthenticatedPlayer | null,
+  ): SessionResponseDto {
+    return { connected: player !== null };
   }
 
   /** Le MJ ne voit aucun détail technique : la cause est seulement écrite dans les journaux. */
