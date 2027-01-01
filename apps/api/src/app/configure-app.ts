@@ -1,6 +1,7 @@
 import { type INestApplication, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SESSION_COOKIE } from '../auth/auth.module';
 import type { Env } from '../config/env';
 
 const API_VERSION = '0.2.0'; // x-release-please-version
@@ -13,6 +14,8 @@ const OPENAPI_PATH = `${ROUTE_PREFIX}/v${ROUTE_VERSION}/docs`;
 export function configureApp(app: INestApplication): void {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   app.enableShutdownHooks();
+  // Refuse les modifications demandées par un autre site (403).
+  app.enableCsrfProtection();
   // Avant la génération d'OpenAPI, qui lit les adresses définitives.
   app.setGlobalPrefix(ROUTE_PREFIX);
   app.enableVersioning({
@@ -30,6 +33,7 @@ export function configureApp(app: INestApplication): void {
         )
         .setVersion(API_VERSION)
         .addBearerAuth()
+        .addCookieAuth(SESSION_COOKIE)
         .build(),
     );
     SwaggerModule.setup(OPENAPI_PATH, app, document);

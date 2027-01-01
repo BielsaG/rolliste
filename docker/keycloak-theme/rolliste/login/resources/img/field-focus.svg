@@ -1,0 +1,26 @@
+<!-- Anneau de focus d'un champ, même principe que field-frame.svg. Le centre
+     des disques est sur le coin : la courbe fait un quart de cercle, jamais plus.
+     Chaque trait est le bord d'une seule forme : aucun raccord, quel que soit le zoom. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <mask id="line-out">
+      <rect style="x:0px;y:0px;width:calc(100% - 0px);height:calc(100% - 0px)" fill="#fff"/>
+      <circle style="cx:0px;cy:0px;r:8.3px"/>
+      <circle style="cx:0px;cy:100%;r:8.3px"/>
+      <circle style="cx:100%;cy:0px;r:8.3px"/>
+      <circle style="cx:100%;cy:100%;r:8.3px"/>
+    </mask>
+    <mask id="line-in">
+      <rect style="x:2px;y:2px;width:calc(100% - 4px);height:calc(100% - 4px)" fill="#fff"/>
+      <circle style="cx:0px;cy:0px;r:10.3px"/>
+      <circle style="cx:0px;cy:100%;r:10.3px"/>
+      <circle style="cx:100%;cy:0px;r:10.3px"/>
+      <circle style="cx:100%;cy:100%;r:10.3px"/>
+    </mask>
+    <mask id="line">
+      <rect width="100%" height="100%" fill="#fff" mask="url(#line-out)"/>
+      <rect width="100%" height="100%" mask="url(#line-in)"/>
+    </mask>
+  </defs>
+  <rect width="100%" height="100%" mask="url(#line)"/>
+</svg>

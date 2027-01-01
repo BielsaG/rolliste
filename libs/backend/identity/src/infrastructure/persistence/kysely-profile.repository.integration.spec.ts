@@ -33,7 +33,7 @@ describe('KyselyProfileRepository', () => {
   });
 
   afterEach(async () => {
-    await sql`truncate identity.profile`.execute(admin);
+    await sql`truncate identity.profile cascade`.execute(admin);
   });
 
   afterAll(async () => {

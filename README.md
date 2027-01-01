@@ -46,7 +46,7 @@ La configuration est rangée dans [`docker/compose.yaml`](docker/compose.yaml). 
 `COMPOSE_FILE` du `.env` permet de lancer `docker compose` depuis la racine du dépôt.
 
 ```bash
-cp .env.example .env   # une seule fois ; valeurs factices réservées au développement
+cp .env.example .env   # une seule fois ; puis remplir SESSION_ENCRYPTION_KEY (openssl rand -base64 32)
 npm run env:up         # démarre les services et attend qu'ils soient prêts
 npm run env:down       # arrête les services (les données sont conservées)
 npm run env:realm      # applique realm-rolliste.json au Keycloak local (les comptes sont conservés)
@@ -90,25 +90,34 @@ npm run db:migrate  # met la base à jour (à relancer après chaque nouvelle mi
 npx nx serve api    # compile, démarre et relance l'API à chaque modification
 ```
 
-| Route                | Rôle                                                                              |
-| -------------------- | --------------------------------------------------------------------------------- |
-| `GET /api/v1/health` | état de l'API et de PostgreSQL : 200 si tout répond, 503 sinon                    |
-| `GET /api/v1/me`     | pseudo et tag du joueur connecté (jeton obligatoire)                              |
-| `/api/v1/docs`       | documentation OpenAPI interactive (JSON sur `/api/v1/docs-json`), hors production |
+| Route                       | Rôle                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `GET /api/v1/health`        | état de l'API et de PostgreSQL : 200 si tout répond, 503 sinon                    |
+| `GET /api/v1/me`            | pseudo et tag du joueur ou du MJ connecté                                         |
+| `GET /api/v1/auth/login`    | connexion du MJ par Keycloak ; `?mode=register` ouvre l'inscription               |
+| `GET /api/v1/auth/session`  | indique si une session est ouverte, sans exiger de connexion                      |
+| `POST /api/v1/auth/logout`  | déconnexion du MJ : ferme sa session et celle de Keycloak                         |
+| `GET /api/v1/auth/callback` | retour de Keycloak : ouvre la session et renvoie vers le site                     |
+| `/api/v1/docs`              | documentation OpenAPI interactive (JSON sur `/api/v1/docs-json`), hors production |
 
 - **Configuration** : variables d'environnement, validées au démarrage (schéma Zod dans
   [`apps/api/src/config/env.ts`](apps/api/src/config/env.ts)). Une variable absente ou invalide
   arrête l'API avec un message qui la nomme. En local, Nx charge le `.env` de la racine.
 
-  | Variable              | Obligatoire | Défaut        |
-  | --------------------- | ----------- | ------------- |
-  | `DATABASE_URL`        | oui         | —             |
-  | `KEYCLOAK_ISSUER_URL` | oui         | —             |
-  | `API_PORT`            | non         | `3000`        |
-  | `NODE_ENV`            | non         | `development` |
+  | Variable                     | Obligatoire | Défaut        |
+  | ---------------------------- | ----------- | ------------- |
+  | `DATABASE_URL`               | oui         | —             |
+  | `KEYCLOAK_ISSUER_URL`        | oui         | —             |
+  | `KEYCLOAK_WEB_CLIENT_SECRET` | oui         | —             |
+  | `API_URL`                    | oui         | —             |
+  | `WEB_URL`                    | oui         | —             |
+  | `SESSION_ENCRYPTION_KEY`     | oui         | —             |
+  | `API_PORT`                   | non         | `3000`        |
+  | `NODE_ENV`                   | non         | `development` |
 
-- **Authentification** : toutes les routes exigent un jeton Keycloak (`Authorization: Bearer …`),
-  sauf `/api/v1/health` et `/api/v1/docs` ; sinon l'API répond 401.
+- **Authentification** : toutes les routes exigent un jeton Keycloak (`Authorization: Bearer …`, mobile)
+  ou un cookie de session (site MJ), sauf `/api/v1/health`, `/api/v1/auth/*` et `/api/v1/docs` ; sinon
+  l'API répond 401.
 - **Modules métier** : dans `libs/backend/` ; `identity` porte la route `/api/v1/me`.
 - **Tests** : `npx nx test api`. Les tests d'intégration démarrent un PostgreSQL jetable avec
   [Testcontainers](https://node.testcontainers.org/) : Docker doit tourner.
@@ -157,12 +166,12 @@ L'application s'essaie avec un **APK de développement** au nom de Rolliste.
 React + Vite, avec TanStack Router (routes par fichiers dans `src/routes/`) et TanStack Query.
 
 ```bash
-cp apps/web/.env.example apps/web/.env   # une seule fois
-npx nx serve web                         # http://localhost:5173 (démarre aussi l'API)
-npx nx test web                          # tests Vitest
+npx nx serve web   # http://localhost:5173 (démarre aussi l'API)
+npx nx test web    # tests Vitest
 ```
 
-- **Adresse de l'API** : `VITE_API_URL` dans `apps/web/.env`, validée au démarrage.
+- **Adresse de l'API** : la même que celle du site. Vite transmet les appels `/api` à l'API locale ;
+  en production, le serveur web devra faire de même.
 - `src/routeTree.gen.ts` est généré par TanStack Router : il est versionné, mais ne se modifie pas
   à la main.
 

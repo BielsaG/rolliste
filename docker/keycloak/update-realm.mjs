@@ -1,5 +1,6 @@
 // Applique realm-rolliste.json (réglages et textes) au Keycloak local : « npm run env:realm ».
-// Les comptes sont conservés. Les clients et le profil utilisateur ne sont pas mis à jour.
+// Les comptes sont conservés. Des clients, seules les adresses de retour sont mises à jour ; le profil
+// utilisateur ne l'est pas.
 import { readFile } from 'node:fs/promises';
 
 const {
@@ -37,9 +38,8 @@ async function getAdminToken() {
 
 const file = new URL('realm-rolliste.json', import.meta.url);
 const realm = JSON.parse(await readFile(file, 'utf8'));
-const { localizationTexts, ...settings } = realm;
+const { localizationTexts, clients, ...settings } = realm;
 // Ignorés par Keycloak lors d'une mise à jour : inutile de les envoyer.
-delete settings.clients;
 delete settings.users;
 delete settings.components;
 
@@ -58,6 +58,23 @@ for (const [locale, texts] of Object.entries(localizationTexts)) {
     method: 'POST',
     headers,
     body: JSON.stringify(texts),
+  });
+}
+
+for (const { clientId, redirectUris } of clients) {
+  if (!redirectUris) continue;
+  const response = await request(
+    `${REALM_URL}/clients?clientId=${encodeURIComponent(clientId)}`,
+    { headers },
+  );
+  const [client] = await response.json();
+  if (!client) {
+    throw new Error(`Client « ${clientId} » absent du Keycloak local`);
+  }
+  await request(`${REALM_URL}/clients/${client.id}`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({ ...client, redirectUris }),
   });
 }
 
