@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.3.0](https://github.com/BielsaG/rolliste/compare/v0.2.0...v0.3.0) (2027-01-01)
+
+
+### Fonctionnalités
+
+* **RL-012:** connexion du MJ côté web ([#72](https://github.com/BielsaG/rolliste/issues/72)) ([15e0907](https://github.com/BielsaG/rolliste/commit/15e09078118e470120933c700739b5721d8c76a9))
+* **RL-013:** connexion du MJ  ([#69](https://github.com/BielsaG/rolliste/issues/69)) ([10df860](https://github.com/BielsaG/rolliste/commit/10df8609d043b7ac9f817a4fc32c5cccbc01f166))
+* **RL-015:** création de compte du MJ côté web ([#74](https://github.com/BielsaG/rolliste/issues/74)) ([df0ff93](https://github.com/BielsaG/rolliste/commit/df0ff93f58523c11ca9ee709c10e2fc9086106aa))
+* **RL-017:** déconnexion du MJ côté web ([#76](https://github.com/BielsaG/rolliste/issues/76)) ([afc5b6d](https://github.com/BielsaG/rolliste/commit/afc5b6d5f30e0edebde89d17e0047165ba7c82ff))
+* **RL-019:** session expirée du MJ côté web ([#77](https://github.com/BielsaG/rolliste/issues/77)) ([0de527b](https://github.com/BielsaG/rolliste/commit/0de527b662877760fb1230f6b7c20041750b40aa))
+* **RL-043:** ajoute le thème des pages de connexion ([#78](https://github.com/BielsaG/rolliste/issues/78)) ([05b2b52](https://github.com/BielsaG/rolliste/commit/05b2b52cb5211695aa85850f824be13b5b70c86d))
+* **RL-067:** déconnexion et vérification du compte du MJ ([#75](https://github.com/BielsaG/rolliste/issues/75)) ([6fa06cc](https://github.com/BielsaG/rolliste/commit/6fa06cc410de1aeb3844a676d39f9dd0aa2a8ace))
+
+
+### Corrections
+
+* **RL-012:** remet le titre de la page du site ([#80](https://github.com/BielsaG/rolliste/issues/80)) ([61de1b6](https://github.com/BielsaG/rolliste/commit/61de1b626640c24fd9a871dc8c8f9cc46f3730ee))
+* **RL-065:** auditer le véritable accueil du joueur ([#68](https://github.com/BielsaG/rolliste/issues/68)) ([2cbc8ea](https://github.com/BielsaG/rolliste/commit/2cbc8ea899072140a6fa8d941966979f3b210977))
+
+
+### Maintenance
+
+* **RL-070:** indiquer si une session est ouverte ([#71](https://github.com/BielsaG/rolliste/issues/71)) ([8b073cf](https://github.com/BielsaG/rolliste/commit/8b073cfc58967ef1a1a9b4273b45a21b39984a1a))
+* **SP-03:** fusion sprint 3 dans main ([5fdb2aa](https://github.com/BielsaG/rolliste/commit/5fdb2aa8eb1fd856ffe390dba3f7327dadb232d7))
+
 ## [0.2.0](https://github.com/BielsaG/rolliste/compare/v0.1.0...v0.2.0) (2026-12-31)
 
 

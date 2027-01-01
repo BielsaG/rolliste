@@ -4,7 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { SESSION_COOKIE } from '../auth/auth.module';
 import type { Env } from '../config/env';
 
-const API_VERSION = '0.2.0'; // x-release-please-version
+const API_VERSION = '0.3.0'; // x-release-please-version
 
 const ROUTE_PREFIX = 'api';
 const ROUTE_VERSION = '1';
