@@ -11,6 +11,8 @@
   "verifyEmail": false,
   "resetPasswordAllowed": false,
   "rememberMe": false,
+  "ssoSessionIdleTimeout": 86400,
+  "ssoSessionMaxLifespan": 604800,
   "offlineSessionIdleTimeout": 7776000,
   "offlineSessionMaxLifespanEnabled": false,
   "revokeRefreshToken": true,

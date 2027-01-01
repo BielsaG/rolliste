@@ -27,15 +27,12 @@ describe('KeycloakAccountResolver', () => {
     execute.mockReset().mockResolvedValue({ id: 'id-profil' });
   });
 
-  it('relie le compte à son profil et garde les deux jetons utiles', async () => {
+  it('relie le compte à son profil et garde seulement le jeton de renouvellement', async () => {
     await loginTokens.run(async () => {
       await expect(resolver.resolveUser(profile, tokens)).resolves.toEqual({
         id: 'id-profil',
       });
-      expect(loginTokens.get()).toEqual({
-        refreshToken: 'refresh',
-        idToken: 'id',
-      });
+      expect(loginTokens.get()).toBe('refresh');
     });
     expect(execute).toHaveBeenCalledWith({
       keycloakId: 'kc-merlin',

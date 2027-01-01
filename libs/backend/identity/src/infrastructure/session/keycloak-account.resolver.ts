@@ -20,19 +20,19 @@ export class KeycloakAccountResolver extends OidcAccountResolver {
     registry.registerHandler('oidc', this);
   }
 
-  /** @throws Error si Keycloak n'a pas fourni les jetons à garder avec la session. */
+  /** @throws Error si Keycloak n'a pas fourni le jeton à garder avec la session. */
   async resolveUser(
     { subject, claims }: OidcProfile,
-    { refreshToken, idToken }: OAuthTokens,
+    { refreshToken }: OAuthTokens,
   ): Promise<{ id: string } | null> {
     const pseudo = claims['pseudo'];
     if (typeof pseudo !== 'string') {
       return null;
     }
-    if (refreshToken === undefined || idToken === undefined) {
+    if (refreshToken === undefined) {
       throw new Error('Réponse de Keycloak incomplète : jeton absent');
     }
-    this.loginTokens.set({ refreshToken, idToken });
+    this.loginTokens.set(refreshToken);
     const { id } = await this.getOrCreateProfile.execute({
       keycloakId: subject,
       pseudo,

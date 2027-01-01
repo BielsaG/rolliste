@@ -16,10 +16,10 @@ export interface SessionTable {
   profileId: string;
   /** Chiffré. */
   refreshToken: string;
-  /** Chiffré. */
-  idToken: string;
   createdAt: Date;
   lastActiveAt: Date;
+  /** Dernière vérification du compte auprès de Keycloak. */
+  checkedAt: Date;
   expiresAt: Date;
 }
 

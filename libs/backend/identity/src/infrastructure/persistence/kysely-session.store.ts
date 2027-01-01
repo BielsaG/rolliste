@@ -46,7 +46,7 @@ export class KyselySessionStore implements SessionStore {
   }
 
   /**
-   * Enregistre la session avec les jetons de la connexion en cours, et supprime les sessions expirées.
+   * Enregistre la session avec le jeton de la connexion en cours, et supprime les sessions expirées.
    *
    * @throws Error pour une session à double authentification ou avec métadonnées : elles ne sont pas
    * enregistrées, et les ignorer ouvrirait une session incomplète.
@@ -56,16 +56,16 @@ export class KyselySessionStore implements SessionStore {
     if (record.mfa !== undefined || record.metadata !== undefined) {
       throw new Error('Double authentification et métadonnées non gérées');
     }
-    const { refreshToken, idToken } = this.loginTokens.get();
     await this.db
       .insertInto('session')
       .values({
         id,
         profileId: userId,
-        refreshToken: this.cipher.encrypt(refreshToken, `${id}:refresh_token`),
-        idToken: this.cipher.encrypt(idToken, `${id}:id_token`),
+        refreshToken: this.encrypt(id, this.loginTokens.get()),
         createdAt,
         lastActiveAt,
+        // Keycloak vient d'authentifier le MJ.
+        checkedAt: createdAt,
         expiresAt,
       })
       .execute();
@@ -106,6 +106,58 @@ export class KyselySessionStore implements SessionStore {
       .deleteFrom('session')
       .where('profileId', '=', userId)
       .execute();
+  }
+
+  /**
+   * Réserve la vérification du compte à une seule requête, même si plusieurs arrivent ensemble :
+   * Keycloak n'accepte chaque jeton de renouvellement qu'une fois.
+   *
+   * @param dueBefore Une session vérifiée après cette date n'est pas à revérifier.
+   * @returns Le jeton à renouveler, ou `undefined` si la vérification est faite ou en cours.
+   */
+  async claimCheck(
+    id: string,
+    now: Date,
+    dueBefore: Date,
+  ): Promise<string | undefined> {
+    const row = await this.db
+      .updateTable('session')
+      .set({ checkedAt: now })
+      .where('id', '=', id)
+      .where('checkedAt', '<=', dueBefore)
+      .returning('refreshToken')
+      .executeTakeFirst();
+    return row && this.decrypt(id, row.refreshToken);
+  }
+
+  async findRefreshToken(id: string): Promise<string | undefined> {
+    const row = await this.db
+      .selectFrom('session')
+      .select('refreshToken')
+      .where('id', '=', id)
+      .executeTakeFirst();
+    return row && this.decrypt(id, row.refreshToken);
+  }
+
+  /** @returns `false` si la session a été fermée entre-temps. */
+  async replaceRefreshToken(
+    id: string,
+    refreshToken: string,
+  ): Promise<boolean> {
+    const { numUpdatedRows } = await this.db
+      .updateTable('session')
+      .set({ refreshToken: this.encrypt(id, refreshToken) })
+      .where('id', '=', id)
+      .executeTakeFirst();
+    return numUpdatedRows > 0n;
+  }
+
+  private encrypt(id: string, refreshToken: string): string {
+    return this.cipher.encrypt(refreshToken, `${id}:refresh_token`);
+  }
+
+  private decrypt(id: string, value: string): string {
+    return this.cipher.decrypt(value, `${id}:refresh_token`);
   }
 }
 

@@ -51,10 +51,9 @@ describe('AuthController', () => {
   });
 
   it('termine la connexion dans son propre contexte de jetons', async () => {
-    const tokens = { refreshToken: 'refresh', idToken: 'id' };
     finish.mockImplementation(async () => {
-      loginTokens.set(tokens);
-      expect(loginTokens.get()).toEqual(tokens);
+      loginTokens.set('refresh');
+      expect(loginTokens.get()).toBe('refresh');
       return { url: 'http://localhost:5173', cookies: [] };
     });
     const query = { code: 'code', state: 'abc' };
