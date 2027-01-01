@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
+import { sessionMarker } from './session-marker';
 
 const SESSION_URL = '/api/v1/auth/session';
 const TIMEOUT_MS = 10_000;
@@ -16,7 +17,11 @@ export const sessionQuery = queryOptions({
     if (!response.ok) {
       throw new Error(`Session illisible : réponse ${response.status}`);
     }
-    return sessionSchema.parse(await response.json());
+    const session = sessionSchema.parse(await response.json());
+    if (session.connected) {
+      sessionMarker.set();
+    }
+    return session;
   },
   // L'écran propose « Réessayer » : l'échec s'affiche tout de suite, même hors ligne.
   retry: false,

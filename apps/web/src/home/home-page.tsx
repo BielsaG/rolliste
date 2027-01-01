@@ -21,11 +21,16 @@ export function HomePage({ loginFailed }: { loginFailed: boolean }) {
           Chargement…
         </p>
       )}
-      {status === 'disconnected' && (
+      {(status === 'disconnected' || status === 'expired') && (
         <>
           {loginFailed && (
             <p role="alert" className="error">
               La connexion n’a pas abouti, réessayez.
+            </p>
+          )}
+          {status === 'expired' && !loginFailed && (
+            <p role="alert" className="error">
+              Votre session a expiré, reconnectez-vous.
             </p>
           )}
           {/* Lien et non requête : le navigateur doit quitter le site pour Keycloak. */}

@@ -1,7 +1,12 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { renderApp, stubSession } from '../../tests/render-app';
+import { sessionMarker } from '../session/session-marker';
 
 describe('Accueil du site MJ', () => {
+  afterEach(() => {
+    sessionStorage.clear();
+  });
+
   it('propose au visiteur de se connecter par l’API', async () => {
     stubSession({ connected: false });
 
@@ -42,6 +47,17 @@ describe('Accueil du site MJ', () => {
       'La connexion n’a pas abouti, réessayez.',
     );
     expect(screen.getByRole('link', { name: 'Se connecter' })).toBeTruthy();
+  });
+
+  it('n’affiche que l’échec de la connexion après une session expirée', async () => {
+    sessionMarker.set();
+    stubSession({ connected: false });
+
+    renderApp('/?error=login');
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'La connexion n’a pas abouti, réessayez.',
+    );
   });
 
   it('ignore une erreur inconnue dans l’adresse', async () => {

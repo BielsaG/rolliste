@@ -8,7 +8,7 @@ export function PartiesPage() {
   const { logOut, isPending, isError } = useLogout();
 
   // L'accueil propose de se connecter ou de réessayer.
-  if (status === 'disconnected' || status === 'unreachable') {
+  if (status !== 'connected' && status !== 'loading') {
     return <Navigate to="/" replace />;
   }
 
