@@ -2,8 +2,8 @@ import { QueryClient } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app';
-import './config/env';
 import { createAppRouter } from './router';
+import './theme/base.css';
 
 const queryClient = new QueryClient();
 const router = createAppRouter(queryClient);

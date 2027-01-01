@@ -165,7 +165,6 @@ jobs:
         app: [web, mobile]
     env:
       # Adresse factice : l'API est injoignable pendant l'audit. Keycloak est simulé.
-      VITE_API_URL: https://api.rolliste.test
       EXPO_PUBLIC_API_URL: https://api.rolliste.test
       EXPO_PUBLIC_KEYCLOAK_ISSUER_URL: http://localhost:8080/realms/rolliste
     steps:
