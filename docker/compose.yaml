@@ -55,6 +55,8 @@ services:
       - '127.0.0.1:${KEYCLOAK_PORT:-8080}:8080'
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
+      # Apparence des pages de connexion (ADR 0019).
+      - ./keycloak-theme/rolliste:/opt/keycloak/themes/rolliste:ro
     depends_on:
       keycloak-db:
         condition: service_healthy

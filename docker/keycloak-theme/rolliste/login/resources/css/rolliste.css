@@ -1,0 +1,512 @@
+/* Applique les valeurs de tokens.css aux composants de Keycloak (PatternFly) : aucune valeur ici. */
+
+/* Polices servies par Keycloak : aucun appel à un site tiers (RGPD). */
+@font-face {
+  font-family: 'Cinzel';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/cinzel-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/atkinson-hyperlegible-latin-400-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/atkinson-hyperlegible-latin-700-normal.woff2')
+    format('woff2');
+}
+
+/* Réglages généraux de PatternFly */
+:root {
+  --pf-v5-global--FontFamily--text: var(--font-body);
+  --pf-v5-global--FontFamily--heading: var(--font-title);
+  --pf-v5-global--FontSize--sm: var(--font-size-small);
+  --pf-v5-global--FontSize--md: var(--font-size-body);
+  --pf-v5-global--LineHeight--md: var(--line-height);
+  --pf-v5-global--Color--100: var(--text);
+  --pf-v5-global--Color--200: var(--text-muted);
+  --pf-v5-global--BackgroundColor--100: var(--background);
+  --pf-v5-global--BackgroundColor--200: var(--raised);
+  --pf-v5-global--BorderColor--100: var(--border);
+  --pf-v5-global--BorderColor--200: var(--field-border);
+  --pf-v5-global--BorderColor--300: var(--field-border);
+  --pf-v5-global--primary-color--100: var(--gold);
+  --pf-v5-global--link--Color: var(--gold);
+  --pf-v5-global--link--Color--hover: var(--text);
+  --pf-v5-global--danger-color--100: var(--error);
+  --pf-v5-global--danger-color--200: var(--error);
+  --pf-v5-global--success-color--100: var(--success);
+  --pf-v5-global--success-color--200: var(--success);
+  --pf-v5-global--warning-color--100: var(--warning);
+  --pf-v5-global--warning-color--200: var(--warning);
+  --pf-v5-global--info-color--100: var(--gold);
+  --pf-v5-global--info-color--200: var(--gold);
+}
+
+/* Page : une colonne sur téléphone */
+.login-pf body {
+  height: auto; /* Le fond suit toute la page, même plus haute que l'écran. */
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0, var(--page-glow), transparent 55%),
+    radial-gradient(
+      ellipse at 100% 100%,
+      color-mix(in srgb, var(--raised) 45%, transparent),
+      transparent 50%
+    ),
+    var(--background);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--gold);
+  outline-offset: var(--focus-width);
+}
+
+a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pf-v5-c-login {
+  min-height: 100vh;
+  padding: var(--spacing-large) var(--spacing-medium);
+}
+
+.pf-v5-c-login__container {
+  display: block;
+  width: 100%;
+  max-width: var(--form-width);
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* Marque : surtitre et logo. Le nom reste dans la page pour les lecteurs d'écran. */
+#kc-header {
+  margin: 0 0 var(--spacing-large);
+  padding: 0;
+}
+
+#kc-header-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-small);
+  margin: 0;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.brand-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  color: var(--gold);
+  font-size: var(--font-size-caption);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.brand-eyebrow::before,
+.brand-eyebrow::after {
+  width: var(--spacing-medium);
+  height: 1px;
+  background: var(--gold);
+  content: '';
+}
+
+.brand-logo {
+  width: var(--logo-width);
+  max-width: 100%;
+  aspect-ratio: var(--logo-ratio);
+  overflow: hidden;
+  background: var(--logo) center / contain no-repeat;
+  text-indent: 100%;
+  white-space: nowrap;
+}
+
+/* Formulaire, posé sur la page : pas de carte */
+.pf-v5-c-login__main {
+  margin: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.pf-v5-c-login__main-header,
+.pf-v5-c-login__main-body,
+.pf-v5-c-login__main-footer,
+.pf-v5-c-login__main-footer-band {
+  padding: 0;
+  border: 0;
+}
+
+.pf-v5-c-login__main-header {
+  margin-block-end: var(--spacing-medium);
+}
+
+.pf-v5-c-login__main-header .pf-v5-c-title {
+  font-size: var(--font-size-title);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.pf-v5-c-login__main-footer-band.pf-v5-c-login__main-footer-band {
+  margin-block-start: var(--spacing-medium);
+  color: var(--text-muted);
+}
+
+/* Champs : un seul cadre, qui entoure aussi l'œil du mot de passe */
+.pf-v5-c-form__label {
+  --pf-v5-c-form__label--FontSize: var(--font-size-body);
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--Color: var(--text);
+  --pf-v5-c-form-control--BackgroundColor: transparent;
+}
+
+span.pf-v5-c-form-control:not(.pf-v5-c-input-group *),
+.pf-v5-c-input-group {
+  --frame-color: var(--field-border);
+  position: relative;
+  background: none;
+}
+
+/* Le cadre est un SVG utilisé comme masque : net à toute taille, et coloré par une variable. */
+span.pf-v5-c-form-control:not(.pf-v5-c-input-group *)::after,
+.pf-v5-c-input-group::after {
+  position: absolute;
+  inset: 0;
+  background: var(--frame-color);
+  mask: var(--field-frame) center / 100% 100% no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+/* La page d'inscription ne signale l'erreur que par aria-invalid. */
+span.pf-v5-c-form-control:not(.pf-v5-c-input-group *):has(
+    [aria-invalid='true']
+  ),
+.pf-v5-c-input-group:has([aria-invalid='true']) {
+  --frame-color: var(--error);
+}
+
+/* Anneau de focus, parallèle au cadre */
+span.pf-v5-c-form-control:not(.pf-v5-c-input-group *):focus-within::before,
+.pf-v5-c-input-group:has(input:focus)::before {
+  position: absolute;
+  inset: -5px;
+  background: var(--gold);
+  mask: var(--field-focus) center / 100% 100% no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+.pf-v5-c-form-control > input {
+  padding-inline: var(--field-padding);
+  min-height: var(--touch-height);
+  font-size: var(--font-size-large);
+}
+
+.pf-v5-c-form-control > input:focus {
+  outline: 0;
+}
+
+/* Le cadre remplace les traits de PatternFly. */
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after,
+.pf-v5-c-button.pf-m-control::after {
+  border: 0;
+}
+
+/* Le champ rempli automatiquement garde les couleurs du thème. */
+.pf-v5-c-form-control > input:autofill {
+  box-shadow: inset 0 0 0 100vmax var(--background);
+  -webkit-text-fill-color: var(--text);
+}
+
+/* Afficher ou masquer le mot de passe */
+.pf-v5-c-input-group__item {
+  border: 0;
+}
+
+/* Filet de séparation, estompé aux deux bouts */
+.pf-v5-c-input-group__item + .pf-v5-c-input-group__item {
+  display: flex;
+  align-items: center;
+}
+
+.pf-v5-c-input-group__item + .pf-v5-c-input-group__item::before {
+  width: 1px;
+  height: 72%;
+  background: linear-gradient(transparent, var(--gold) 35% 65%, transparent);
+  content: '';
+}
+
+.pf-v5-c-button.pf-m-control {
+  min-width: var(--touch-height);
+  min-height: var(--touch-height);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.pf-v5-c-button.pf-m-control:hover {
+  color: var(--gold);
+}
+
+/* Bouton principal : une lame, entre deux filets terminés par un losange */
+.pf-v5-c-form__actions,
+#kc-form-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  margin: 0;
+}
+
+.pf-v5-c-form__actions::before,
+.pf-v5-c-form__actions::after,
+#kc-form-buttons::before,
+#kc-form-buttons::after {
+  flex: 1;
+  height: var(--diamond-size);
+  background:
+    var(--diamond) left center / var(--diamond-size) 100% no-repeat,
+    linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--gold) 35%, transparent),
+        var(--gold)
+      )
+      right center / calc(100% - var(--diamond-size) / 2) 1px no-repeat;
+  content: '';
+}
+
+.pf-v5-c-form__actions::after,
+#kc-form-buttons::after {
+  transform: scaleX(-1);
+}
+
+/* Les filets passent sous les pointes du bouton : aucun jour entre les deux. */
+.pf-v5-c-form__actions::before,
+#kc-form-buttons::before {
+  margin-inline-end: -2px;
+}
+
+.pf-v5-c-form__actions::after,
+#kc-form-buttons::after {
+  margin-inline-start: -2px;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  min-height: var(--button-height);
+  margin: 0;
+  padding: 0 var(--spacing-large);
+  border: 0;
+  border-radius: 0;
+  background: var(--button-plate) center / 100% 100% no-repeat;
+  color: var(--primary-text);
+  font-size: var(--font-size-large);
+  font-weight: 700;
+}
+
+.pf-v5-c-button.pf-m-primary::after {
+  border: 0;
+}
+
+.pf-v5-c-button.pf-m-primary:hover:not(:disabled) {
+  filter: brightness(1.18);
+}
+
+.pf-v5-c-button.pf-m-primary:disabled {
+  opacity: 0.45;
+}
+
+/* Messages */
+.pf-v5-c-alert.pf-m-inline {
+  background-color: var(--raised);
+}
+
+.pf-v5-c-helper-text__item-text.pf-m-error {
+  color: var(--error);
+}
+
+/* Autres comptes, à venir */
+.soon {
+  margin-block-start: var(--spacing-large);
+  text-align: center;
+}
+
+.soon-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
+
+.soon-title::before,
+.soon-title::after {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  content: '';
+}
+
+.soon-list {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-small);
+  margin: var(--spacing-small) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soon-list button {
+  display: grid;
+  place-items: center;
+  width: var(--touch-height);
+  height: var(--touch-height);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: none;
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.soon-list svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentcolor;
+}
+
+.soon-note {
+  color: var(--text-muted);
+  font-size: var(--font-size-caption);
+}
+
+/* Ambiance : seule la signature reste sur téléphone */
+.cover-role,
+.cover-promises,
+.cover-note {
+  display: none;
+}
+
+.cover-rules {
+  margin-block-start: var(--spacing-large);
+  color: var(--text-muted);
+  font-size: var(--font-size-caption);
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+/* Ordinateur et tablette : ambiance à gauche, formulaire à droite */
+@media (min-width: 56rem) and (min-height: 34rem) {
+  .pf-v5-c-login {
+    display: flex;
+    align-items: center;
+    margin-inline-start: var(--cover-width);
+  }
+
+  .pf-v5-c-login::before {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--cover-width);
+    border-inline-end: 1px solid
+      color-mix(in srgb, var(--gold) 30%, transparent);
+    background:
+      radial-gradient(ellipse at 30% 20%, var(--cover-glow), transparent 55%),
+      radial-gradient(ellipse at 80% 90%, var(--cover-tint), transparent 50%),
+      linear-gradient(160deg, var(--cover-from), var(--background));
+    content: '';
+  }
+
+  /* d20 du logo, en filigrane */
+  .pf-v5-c-login::after {
+    position: fixed;
+    inset-block-end: calc(var(--die-size) * -0.2);
+    inset-inline-start: calc(var(--cover-width) - var(--die-size) * 0.8);
+    width: calc(var(--die-size) * 0.8);
+    height: var(--die-size);
+    background: var(--gold);
+    mask: var(--die) left center / var(--die-size) no-repeat;
+    opacity: var(--die-opacity);
+    content: '';
+  }
+
+  #kc-header,
+  .cover {
+    position: fixed;
+    z-index: 1;
+    inset-inline-start: 0;
+    width: var(--cover-width);
+    padding-inline: var(--spacing-large);
+  }
+
+  #kc-header {
+    inset-block-end: calc(50% + 5rem);
+    margin: 0;
+  }
+
+  .cover {
+    inset-block-start: calc(50% - 4rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-medium);
+  }
+
+  .cover-role {
+    display: block;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+    border-radius: var(--tag-radius);
+    color: var(--gold);
+    font-size: var(--font-size-small);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .cover-promises {
+    display: grid;
+    gap: var(--spacing-small);
+    max-width: var(--promises-width);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-large);
+  }
+
+  .cover-promises li {
+    display: flex;
+    gap: var(--spacing-small);
+  }
+
+  .cover-promises li::before {
+    flex: none;
+    width: var(--diamond-size);
+    height: calc(var(--line-height) * 1em);
+    background: var(--diamond) center / contain no-repeat;
+    content: '';
+  }
+
+  .cover-note {
+    display: block;
+    color: var(--text-muted);
+    font-size: var(--font-size-small);
+  }
+
+  .cover-rules {
+    margin: 0;
+  }
+}

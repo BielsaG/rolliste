@@ -1,0 +1,54 @@
+<!-- Fond du bouton principal, haut de 49 px : impair, pour que la pointe tombe au
+     milieu d'un pixel, comme le filet. Un fond SVG ne lit pas les variables de tokens.css : ses
+     couleurs (primary et gold) sont à changer ici aussi.
+     Chaque trait est le bord d'une seule forme : aucun raccord, quel que soit le zoom. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <style>
+    .plate { fill: #43195a; }
+    .line { fill: #c9a55c; }
+    .inner { opacity: 0.4; }
+    @media (prefers-color-scheme: light) {
+      .plate { fill: #6e2382; }
+      .line { fill: #7e5a1a; }
+      .inner { opacity: 0.55; }
+    }
+  </style>
+  <defs>
+    <mask id="plate">
+      <rect style="y:calc(50% - 24px);width:100%;height:48px" fill="#fff"/>
+      <svg x="0" y="50%" overflow="visible"><path d="M-9 -60H63.875L0.75 0L63.875 60H-9Z"/></svg>
+      <svg x="100%" y="50%" overflow="visible"><path d="M9 -60H-63.875L-0.75 0L-63.875 60H9Z"/></svg>
+    </mask>
+    <mask id="line-out">
+      <rect style="y:calc(50% - 24.5px);width:100%;height:49px" fill="#fff"/>
+      <svg x="0" y="50%" overflow="visible"><path d="M-9 -60H63.149L0.024 0L63.149 60H-9Z"/></svg>
+      <svg x="100%" y="50%" overflow="visible"><path d="M9 -60H-63.149L-0.024 0L-63.149 60H9Z"/></svg>
+    </mask>
+    <mask id="line-in">
+      <rect style="y:calc(50% - 23.5px);width:100%;height:47px" fill="#fff"/>
+      <svg x="0" y="50%" overflow="visible"><path d="M-9 -60H64.601L1.476 0L64.601 60H-9Z"/></svg>
+      <svg x="100%" y="50%" overflow="visible"><path d="M9 -60H-64.601L-1.476 0L-64.601 60H9Z"/></svg>
+    </mask>
+    <mask id="line">
+      <rect width="100%" height="100%" fill="#fff" mask="url(#line-out)"/>
+      <rect width="100%" height="100%" mask="url(#line-in)"/>
+    </mask>
+    <mask id="inner-out">
+      <rect style="y:calc(50% - 21.5px);width:100%;height:43px" fill="#fff"/>
+      <svg x="0" y="50%" overflow="visible"><path d="M-9 -60H67.504L4.379 0L67.504 60H-9Z"/></svg>
+      <svg x="100%" y="50%" overflow="visible"><path d="M9 -60H-67.504L-4.379 0L-67.504 60H9Z"/></svg>
+    </mask>
+    <mask id="inner-in">
+      <rect style="y:calc(50% - 20.5px);width:100%;height:41px" fill="#fff"/>
+      <svg x="0" y="50%" overflow="visible"><path d="M-9 -60H68.955L5.83 0L68.955 60H-9Z"/></svg>
+      <svg x="100%" y="50%" overflow="visible"><path d="M9 -60H-68.955L-5.83 0L-68.955 60H9Z"/></svg>
+    </mask>
+    <mask id="inner">
+      <rect width="100%" height="100%" fill="#fff" mask="url(#inner-out)"/>
+      <rect width="100%" height="100%" mask="url(#inner-in)"/>
+    </mask>
+  </defs>
+  <rect width="100%" height="100%" class="plate" mask="url(#plate)"/>
+  <rect width="100%" height="100%" class="line" mask="url(#line)"/>
+  <rect width="100%" height="100%" class="line inner" mask="url(#inner)"/>
+</svg>
