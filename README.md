@@ -96,6 +96,7 @@ npx nx serve api    # compile, démarre et relance l'API à chaque modification
 | `GET /api/v1/me`            | pseudo et tag du joueur ou du MJ connecté                                         |
 | `GET /api/v1/auth/login`    | connexion du MJ par Keycloak ; `?mode=register` ouvre l'inscription               |
 | `GET /api/v1/auth/session`  | indique si une session est ouverte, sans exiger de connexion                      |
+| `POST /api/v1/auth/logout`  | déconnexion du MJ : ferme sa session et celle de Keycloak                         |
 | `GET /api/v1/auth/callback` | retour de Keycloak : ouvre la session et renvoie vers le site                     |
 | `/api/v1/docs`              | documentation OpenAPI interactive (JSON sur `/api/v1/docs-json`), hors production |
 

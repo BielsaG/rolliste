@@ -5,17 +5,28 @@ import {
 } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 import type { AuthenticatedPlayer } from '../../presentation/authenticated-player';
+import { KeycloakSessions } from './keycloak-sessions';
 
 /** Accepte le cookie de session du site MJ sur les routes protégées. */
 @Injectable()
 export class WebSessionProvider extends SessionCookieProvider<AuthenticatedPlayer> {
-  constructor(registry: AuthenticationRegistry) {
+  constructor(
+    registry: AuthenticationRegistry,
+    private readonly keycloakSessions: KeycloakSessions,
+  ) {
     super();
     // Après le jeton du mobile, d'ordre 0.
     registry.registerProvider(this, { order: 1 });
   }
 
-  protected validate({ extra }: SessionRecord): AuthenticatedPlayer | null {
-    return extra?.player ?? null;
+  protected async validate({
+    id,
+    extra,
+  }: SessionRecord): Promise<AuthenticatedPlayer | null> {
+    if (extra === undefined) {
+      return null;
+    }
+    const isActive = await this.keycloakSessions.isActive(id, extra.checkedAt);
+    return isActive ? extra.player : null;
   }
 }

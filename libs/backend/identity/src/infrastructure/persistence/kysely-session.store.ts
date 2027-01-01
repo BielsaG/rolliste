@@ -33,6 +33,7 @@ export class KyselySessionStore implements SessionStore {
         'session.createdAt',
         'session.lastActiveAt',
         'session.expiresAt',
+        'session.checkedAt',
         'profile.keycloakId',
         'profile.pseudo',
       ])
@@ -41,8 +42,11 @@ export class KyselySessionStore implements SessionStore {
     if (row === undefined) {
       return undefined;
     }
-    const { keycloakId, pseudo, ...session } = row;
-    return { ...toRecord(session), extra: { player: { keycloakId, pseudo } } };
+    const { keycloakId, pseudo, checkedAt, ...session } = row;
+    return {
+      ...toRecord(session),
+      extra: { player: { keycloakId, pseudo }, checkedAt },
+    };
   }
 
   /**

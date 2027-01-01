@@ -16,6 +16,8 @@ import { KyselyProfileRepository } from './infrastructure/persistence/kysely-pro
 import { KyselySessionStore } from './infrastructure/persistence/kysely-session.store';
 import type { IdentityDatabase } from './infrastructure/persistence/types';
 import { KeycloakAccountResolver } from './infrastructure/session/keycloak-account.resolver';
+import { KeycloakSessions } from './infrastructure/session/keycloak-sessions';
+import { KeycloakTokenClient } from './infrastructure/session/keycloak-token.client';
 import { LoginTokens } from './infrastructure/session/login-tokens';
 import { TokenCipher } from './infrastructure/session/token-cipher';
 import { WebSessionProvider } from './infrastructure/session/web-session.provider';
@@ -50,6 +52,14 @@ const IDENTITY_DATABASE = Symbol('IDENTITY_DATABASE');
     LoginTokens,
     KeycloakAccountResolver,
     WebSessionProvider,
+    {
+      provide: KeycloakSessions,
+      inject: [KyselySessionStore, IDENTITY_MODULE_OPTIONS],
+      useFactory: (
+        sessions: KyselySessionStore,
+        { keycloak }: IdentityModuleOptions,
+      ) => new KeycloakSessions(sessions, new KeycloakTokenClient(keycloak)),
+    },
     {
       provide: KyselySessionStore,
       inject: [
