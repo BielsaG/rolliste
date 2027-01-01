@@ -95,6 +95,7 @@ npx nx serve api    # compile, démarre et relance l'API à chaque modification
 | `GET /api/v1/health`        | état de l'API et de PostgreSQL : 200 si tout répond, 503 sinon                    |
 | `GET /api/v1/me`            | pseudo et tag du joueur ou du MJ connecté                                         |
 | `GET /api/v1/auth/login`    | connexion du MJ par Keycloak ; `?mode=register` ouvre l'inscription               |
+| `GET /api/v1/auth/session`  | indique si une session est ouverte, sans exiger de connexion                      |
 | `GET /api/v1/auth/callback` | retour de Keycloak : ouvre la session et renvoie vers le site                     |
 | `/api/v1/docs`              | documentation OpenAPI interactive (JSON sur `/api/v1/docs-json`), hors production |
 
@@ -164,12 +165,12 @@ L'application s'essaie avec un **APK de développement** au nom de Rolliste.
 React + Vite, avec TanStack Router (routes par fichiers dans `src/routes/`) et TanStack Query.
 
 ```bash
-cp apps/web/.env.example apps/web/.env   # une seule fois
-npx nx serve web                         # http://localhost:5173 (démarre aussi l'API)
-npx nx test web                          # tests Vitest
+npx nx serve web   # http://localhost:5173 (démarre aussi l'API)
+npx nx test web    # tests Vitest
 ```
 
-- **Adresse de l'API** : `VITE_API_URL` dans `apps/web/.env`, validée au démarrage.
+- **Adresse de l'API** : la même que celle du site. Vite transmet les appels `/api` à l'API locale ;
+  en production, le serveur web devra faire de même.
 - `src/routeTree.gen.ts` est généré par TanStack Router : il est versionné, mais ne se modifie pas
   à la main.
 
